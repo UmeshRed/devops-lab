@@ -1,3 +1,3 @@
 # Docker
 
-Notes, labs, and commands for Docker fundamentals.
+Notes, labs, commands, and troubleshooting for Docker fundamentals.
