@@ -1,3 +1,3 @@
 # Git & GitHub
 
-Notes, labs, and commands for Git and GitHub fundamentals.
+Notes, labs, commands, and troubleshooting for Git and GitHub fundamentals.
