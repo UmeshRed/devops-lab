@@ -39,3 +39,22 @@ Continue with Services to give Pods a stable network address, then learn configu
 
 - [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
 - [Kubernetes Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+
+## Numbered learning sections
+
+| Section |
+| --- |
+| [Theory](01-theory/README.md) |
+| [Labs](02-labs/README.md) |
+| [Examples](03-examples/README.md) |
+| [YAML](04-yaml/README.md) |
+| [Commands](05-commands/README.md) |
+| [Cheat sheets](06-cheatsheets/README.md) |
+| [Common errors](07-common-errors/README.md) |
+| [Troubleshooting](08-troubleshooting/README.md) |
+| [Interview questions](09-interview-questions/README.md) |
+| [Real-world](10-real-world/README.md) |
+| [Best practices](11-best-practices/README.md) |
+| [Production](12-production/README.md) |
+| [Diagrams](13-diagrams/README.md) |
+| [References](14-references/README.md) |
