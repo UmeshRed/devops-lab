@@ -1,3 +1,3 @@
 # Kubernetes
 
-Notes, labs, and commands for Kubernetes fundamentals.
+Notes, labs, commands, and troubleshooting for Kubernetes fundamentals.
