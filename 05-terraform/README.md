@@ -1,3 +1,3 @@
 # Terraform
 
-Notes, labs, and commands for Terraform fundamentals.
+Notes, labs, commands, and troubleshooting for Terraform fundamentals.
