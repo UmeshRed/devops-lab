@@ -1,3 +1,3 @@
 # Linux
 
-Notes, labs, and commands for Linux fundamentals.
+Notes, labs, commands, and troubleshooting for Linux fundamentals.
