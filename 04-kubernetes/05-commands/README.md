@@ -1,11 +1,17 @@
-# Commands: Kubernetes
+# Kubernetes commands
 
-This section teaches commands for Kubernetes. Use the [module guide](../README.md) for the larger system model.
+Always check the current context and namespace before changing cluster state.
 
-## Inspect
+| Command | Purpose |
+| --- | --- |
+| `kubectl config current-context` | Prints the selected cluster context. |
+| `kubectl get pods -n <namespace>` | Lists Pods in one namespace. |
+| `kubectl get pods -l app=web -o wide` | Filters by label and adds node/IP columns. |
+| `kubectl describe pod <name> -n <namespace>` | Shows conditions, container states, and recent events. |
+| `kubectl logs <pod> -c <container> --previous` | Reads the last terminated container instance when available. |
+| `kubectl apply -f file.yaml` | Creates or updates declared resources. |
+| `kubectl diff -f file.yaml` | Shows differences from live objects without applying them. |
+| `kubectl rollout status deployment/<name> --timeout=120s` | Waits up to 120 seconds for rollout completion. |
+| `kubectl get events --sort-by=.lastTimestamp` | Orders recent namespace events by timestamp. |
 
-```bash
-kubectl get pods -A
-```
-
-This lists Pods across namespaces; verify the intended context first. Run it against the intended context. Prefer narrow read-only commands during diagnosis, and review the exact target before executing a change.
+Replace angle-bracket placeholders before running. `-n` chooses a namespace, `-l` applies a label selector, and `-o wide` adds columns. Prefer read commands while diagnosing. Review manifests and context before `apply`, `delete`, or `scale`.

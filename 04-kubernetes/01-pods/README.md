@@ -74,3 +74,22 @@ Production reliability depends on more than a Pod being `Running`: use accurate 
 ## Summary
 
 A Pod groups containers that need a shared network identity and lifecycle. Kubernetes schedules the Pod to one node, and that Pod stays associated with that node for its lifetime. The Pod abstraction is useful, but applications generally rely on higher-level controllers to replace failed or outdated Pods.
+
+## Numbered learning sections
+
+| Section |
+| --- |
+| [Theory](01-theory/README.md) |
+| [Labs](02-labs/README.md) |
+| [Examples](03-examples/README.md) |
+| [YAML](04-yaml/README.md) |
+| [Commands](05-commands/README.md) |
+| [Cheat sheets](06-cheatsheets/README.md) |
+| [Common errors](07-common-errors/README.md) |
+| [Troubleshooting](08-troubleshooting/README.md) |
+| [Interview questions](09-interview-questions/README.md) |
+| [Real-world](10-real-world/README.md) |
+| [Best practices](11-best-practices/README.md) |
+| [Production](12-production/README.md) |
+| [Diagrams](13-diagrams/README.md) |
+| [References](14-references/README.md) |

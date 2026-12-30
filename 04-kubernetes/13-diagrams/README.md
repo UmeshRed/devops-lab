@@ -1,17 +1,31 @@
-# Diagrams: Kubernetes
+# Kubernetes architecture diagrams
 
-This section teaches diagrams for Kubernetes. Use the [module guide](../README.md) for the larger system model.
-
-## System flow
+## Request and reconciliation path
 
 ```mermaid
-flowchart LR
-  Intent[Desired outcome] --> Tool[Kubernetes]
-  Tool --> Target[System or service]
-  Target --> Signal[Observed result]
-  Signal --> Review[Review and next action]
+flowchart TD
+  Client[kubectl or user] --> API[API server]
+  API <--> ETCD[(etcd desired state)]
+  API --> Scheduler[Scheduler binds new Pods]
+  API --> Controller[Controllers reconcile objects]
+  Scheduler --> Node[Worker node]
+  Controller --> Deployment[Deployment]
+  Deployment --> RS[ReplicaSet]
+  RS --> Pod[Pod]
+  Node --> Kubelet[Kubelet and runtime]
+  Kubelet --> Pod
+  Service[Service] --> ReadyPod[Ready Pod endpoints]
 ```
 
-Kubernetes stores desired state in API objects and controllers reconcile actual state toward that request.
+## A rollout in steps
 
-The diagram includes the observation and review step because automation alone does not prove a useful result.
+```text
+1. Update Deployment Pod template
+2. Controller creates a new ReplicaSet
+3. New Pods are scheduled and started
+4. Readiness succeeds for new Pods
+5. Old ReplicaSet scales down within strategy limits
+6. Service endpoint set tracks ready Pods
+```
+
+Each stage can fail independently. Use conditions and events to identify where progress stopped.

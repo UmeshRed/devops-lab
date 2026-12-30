@@ -1,15 +1,12 @@
-# Best practices: Kubernetes
+# Kubernetes best practices
 
-This section teaches best practices for Kubernetes. Use the [module guide](../README.md) for the larger system model.
-
-## Practical habits
-
-- Confirm context before changing state.
-- Prefer small, reviewable changes.
-- Keep credentials out of source and logs.
-- Preserve evidence before restarting or deleting resources.
-- Verify the behavior users care about.
-
-## Reason
-
-Use workload controllers, least privilege, readiness checks, capacity planning, and observable rollouts.
+- Use Deployments or other workload controllers for durable workloads instead of hand-managed Pods.
+- Set stable, narrow labels and selectors; verify selector matches before rollout.
+- Define resource requests from measurements and limits with awareness of throttling and OOM behavior.
+- Use readiness to gate traffic and liveness only for recoverable stuck processes.
+- Pin approved image artifacts and keep credentials out of images and plain manifests.
+- Scope RBAC, disable unused ServiceAccount token mounts, and enforce Pod Security standards.
+- Use Services for stable discovery and NetworkPolicies for explicit traffic boundaries.
+- Keep storage lifecycle, reclaim policy, backup, and restore expectations explicit.
+- Review manifests with diff and use progressive delivery for high-risk services.
+- Monitor application symptoms, not just Pod counts.

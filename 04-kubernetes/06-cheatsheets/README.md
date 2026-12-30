@@ -1,13 +1,28 @@
-# Cheat sheets: Kubernetes
+# Kubernetes operations cheat sheet
 
-This section teaches cheat sheets for Kubernetes. Use the [module guide](../README.md) for the larger system model.
+## Context and health
 
-## Safe operating loop
+```bash
+kubectl config current-context
+kubectl get nodes
+kubectl get pods -A
+```
 
-1. Confirm context and identity.
-2. Inspect with `kubectl get pods -A`.
-3. Compare observed state with the intended result.
-4. Make one scoped, reviewable change.
-5. Verify behavior and record follow-up.
+## Find the cause
 
-Do not use a short command list as a substitute for understanding flags or impact.
+```bash
+kubectl describe pod <pod-name> -n <namespace>
+kubectl logs <pod-name> -n <namespace> -c <container-name>
+kubectl logs <pod-name> -n <namespace> -c <container-name> --previous
+kubectl get events -n <namespace> --sort-by=.lastTimestamp
+```
+
+## Review and wait
+
+```bash
+kubectl diff -f file.yaml
+kubectl apply -f file.yaml
+kubectl rollout status deployment/<name> --timeout=120s
+```
+
+Replace placeholders. For production, confirm context, change owner, rollback path, and user-visible verification before applying.

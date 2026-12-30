@@ -1,15 +1,34 @@
-# Theory: Kubernetes
+# Kubernetes theory
 
-This section teaches theory for Kubernetes. Use the [module guide](../README.md) for the larger system model.
+## Control plane and node responsibilities
 
-## Explain it simply
+The control plane exposes the Kubernetes API, stores cluster state, schedules new Pods, and runs controllers. Worker nodes run kubelets and container runtimes. A kubelet starts containers for Pods assigned to its node and reports status. Networking plugins and storage drivers provide capabilities that Kubernetes integrates through APIs.
 
-A service manager keeps the requested number of workers available and replaces missing workers.
+```mermaid
+flowchart TD
+  Client[kubectl or controller] --> API[API server]
+  API <--> Store[(etcd)]
+  Scheduler[Scheduler] --> API
+  Controllers[Controllers] --> API
+  API --> KubeletA[Kubelet on node A]
+  API --> KubeletB[Kubelet on node B]
+  KubeletA --> PodsA[Pods]
+  KubeletB --> PodsB[Pods]
+```
 
-## Technical model
+## Desired state and reconciliation
 
-Kubernetes stores desired state in API objects and controllers reconcile actual state toward that request.
+An API object has a specification and observed status. A controller repeatedly compares them and takes corrective action. If a Deployment requests three replicas but only two match, its ReplicaSet creates another Pod. This is why Kubernetes is declarative: the request remains active after the original command ends.
 
-## Why it matters
+## Object composition
 
-Knowing the model helps predict what a change can affect and which evidence to inspect when the result differs from the request.
+Pods are the scheduling unit. Deployments manage ReplicaSets; Services select ready Pods; ConfigMaps and Secrets provide configuration; volumes provide files or storage. The API server validates objects, but controllers and node agents carry out the work asynchronously.
+
+## What Kubernetes does not guarantee
+
+A running container is not necessarily ready, three replicas are not necessarily on three nodes, and a rollout is not proof of correct application behavior. Health checks, capacity, traffic management, security controls, monitoring, and recovery design remain the team's responsibility.
+
+## References
+
+- [Kubernetes architecture](https://kubernetes.io/docs/concepts/architecture/)
+- [Controllers](https://kubernetes.io/docs/concepts/architecture/controller/)

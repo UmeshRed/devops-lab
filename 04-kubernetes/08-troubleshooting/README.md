@@ -1,13 +1,27 @@
-# Troubleshooting: Kubernetes
+# Kubernetes troubleshooting
 
-This section teaches troubleshooting for Kubernetes. Use the [module guide](../README.md) for the larger system model.
+Use a layered path. Start broad, then follow evidence to the failing component.
 
-## Investigation sequence
+## 1. Confirm the target
 
-1. Confirm target and scope.
-2. Record the symptom and recent change.
-3. Run `kubectl get pods -A`; expected: lists Pods across namespaces; verify the intended context first.
-4. Check likely causes: Read Pod events and compare requests and placement rules with node capacity, taints, quota, and storage.
-5. Choose a reversible mitigation and verify user-visible behavior.
+Check `kubectl config current-context`, namespace, and object name. A correct command against the wrong cluster is still a dangerous command.
 
-Separate observations from hypotheses in the incident record.
+## 2. Compare desired and observed state
+
+Use `kubectl get` for the workload, ReplicaSets, Pods, Services, EndpointSlices, or PVCs involved. Compare desired replicas with ready/available Pods and selected endpoints.
+
+## 3. Read conditions and events
+
+Run `kubectl describe <kind> <name>` and inspect conditions and Events. Scheduling, image, mount, admission, and probe errors often appear here.
+
+## 4. Inspect the container
+
+Read current logs and, after a restart, `kubectl logs <pod> -c <container> --previous`. Check exit code, termination reason, probes, resource pressure, and configuration references.
+
+## 5. Follow the request path
+
+For traffic issues, verify client DNS, Service ports, Service selector, EndpointSlice readiness, Pod listener, NetworkPolicy, and application response in that order.
+
+## 6. Mitigate and verify
+
+Choose a scoped reversible action. Confirm recovery with user-visible latency/error signals and object status, then capture what failed and why. A green Pod phase alone does not prove recovery.

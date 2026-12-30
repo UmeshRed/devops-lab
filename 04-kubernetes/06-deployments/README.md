@@ -337,3 +337,22 @@ A Deployment stores the desired replica count and Pod template. It manages Repli
 - [Kubernetes Deployment task guide](https://kubernetes.io/docs/tasks/run-application/run-stateless-application-deployment/)
 - [Kubernetes probes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/)
 - [NGINX official image tags](https://hub.docker.com/_/nginx/tags)
+
+## Numbered learning sections
+
+| Section |
+| --- |
+| [Theory](01-theory/README.md) |
+| [Labs](02-labs/README.md) |
+| [Examples](03-examples/README.md) |
+| [YAML](04-yaml/README.md) |
+| [Commands](05-commands/README.md) |
+| [Cheat sheets](06-cheatsheets/README.md) |
+| [Common errors](07-common-errors/README.md) |
+| [Troubleshooting](08-troubleshooting/README.md) |
+| [Interview questions](09-interview-questions/README.md) |
+| [Real-world](10-real-world/README.md) |
+| [Best practices](11-best-practices/README.md) |
+| [Production](12-production/README.md) |
+| [Diagrams](13-diagrams/README.md) |
+| [References](14-references/README.md) |

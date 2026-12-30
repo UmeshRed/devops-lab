@@ -1,13 +1,20 @@
-# Interview questions: Kubernetes
+# Kubernetes interview questions
 
-This section teaches interview questions for Kubernetes. Use the [module guide](../README.md) for the larger system model.
+## Beginner
 
-## Question
+1. **What is a Pod?** The scheduling unit containing one or more containers that share network identity and may share volumes.
+2. **What does a Service provide?** A stable endpoint and discovery for selected backends.
 
-**What is the difference between Running and Ready?**
+## Intermediate
 
-## Strong answer
+1. **Deployment versus ReplicaSet?** A Deployment manages ReplicaSets to control revisions and rollouts; a ReplicaSet maintains matching Pod count.
+2. **ConfigMap versus Secret?** Both supply configuration, but Secret is intended for sensitive data and still requires encryption and access controls.
 
-Running is a Pod phase; Ready means its readiness conditions pass and it should receive normal traffic.
+## Advanced
 
-Add the evidence you would gather, the risk of the action, and how you would know recovery worked.
+1. **Why can a Deployment have desired replicas but low availability?** Scheduling, image pulls, probes, quota, or application startup can block readiness.
+2. **Why can a Service have no endpoints?** Selectors mismatch or matching Pods are absent/not ready.
+
+## SRE scenario
+
+**A release is Ready but latency rises. What do you do?** Check user impact and version-specific latency, inspect traces and resource saturation, choose rollback if safe, verify recovery, and determine why readiness or pre-release signals missed the regression. Discuss data-migration compatibility before rollback.

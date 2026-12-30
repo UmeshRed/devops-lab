@@ -1,9 +1,15 @@
-# References: Kubernetes
+# Kubernetes references
 
-This section teaches references for Kubernetes. Use the [module guide](../README.md) for the larger system model.
+Upstream references for the core objects in this module:
 
-## Upstream references
+- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
+- [Pods and lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/)
+- [Labels and selectors](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/)
+- [ReplicaSets](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/)
+- [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+- [Services and networking](https://kubernetes.io/docs/concepts/services-networking/service/)
+- [ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/)
+- [Secrets and good practices](https://kubernetes.io/docs/concepts/security/secrets-good-practices/)
+- [Volumes](https://kubernetes.io/docs/concepts/storage/volumes/)
 
-[Kubernetes concepts](https://kubernetes.io/docs/concepts/) · [Pod lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/)
-
-Use upstream documentation for exact syntax, supported fields, security behavior, and version-specific changes. It is authoritative for current APIs and flags.
+Kubernetes APIs and feature maturity change over time. Match the documentation version to the cluster, and check provider or add-on documentation for implementation-specific behavior.
