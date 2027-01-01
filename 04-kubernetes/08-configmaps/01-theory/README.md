@@ -1,24 +1,17 @@
-# ConfigMaps: Theory
+# ConfigMaps: theory
 
-ConfigMaps hold non-confidential configuration as key-value data. Consume values as environment variables or mounted files, and roll workloads when applications must reload changed values.
+Provide non-confidential application settings as keys and values or mounted files.
 
-## What to learn here
+## Controller and resource model
 
-Explain the object model and reconciliation loop. Identify which controller owns the resource, what desired state it stores, and which status fields show progress or failure.
+A Pod can read ConfigMap values through environment variables or a volume. Environment values are fixed when the container starts; mounted files can update eventually, but the application must reload them.
 
-## Practice and verification
+The important API fields are `data; binaryData; envFrom; configMapKeyRef; volumes.configMap`. Learn which component reads each field, what status it writes, and which dependent objects are created or selected.
 
-```sh
-kubectl create configmap app-settings --from-literal=LOG_LEVEL=info; kubectl describe configmap app-settings
-```
+## Boundary to remember
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Kubernetes stores and reconciles API objects, while add-ons, network plugins, storage drivers, and applications implement parts of the behavior. Verify which component owns a behavior in the cluster you operate.
 
-## Operational note
+## Explain it back
 
-Mounted ConfigMap files update eventually, but environment variables do not change in an already-running process. Plan an explicit rollout or reload mechanism.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Describe the desired state, the reconciler, the success signal, and one failure condition. Compare this resource with the nearest alternative and state why the lifecycle is different.

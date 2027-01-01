@@ -1,24 +1,21 @@
-# Observability: Cheat sheets
+# Observability: cheat sheet
 
-Observability combines metrics, logs, and traces with useful labels and service context. Kubernetes health probes affect traffic and restarts; they are not substitutes for application telemetry or alerts.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `conditions` |
+| What drives or selects it? | ` events` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | High-cardinality metric labels can overwhelm a metrics system. A liveness probe that fails during a dependency outage can trigger a restart storm. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-kubectl get pods -A; kubectl logs POD -c CONTAINER --since=10m; kubectl describe pod POD
+kubectl describe pod POD; kubectl logs POD -c CONTAINER --since=10m; kubectl top pods -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-Keep high-cardinality identifiers out of metric labels. Correlate a symptom with workload revision, node events, and application telemetry.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

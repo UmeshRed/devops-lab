@@ -1,24 +1,18 @@
-# Service Mesh: Real-world use
+# Service Mesh: real-world use
 
-A service mesh manages service-to-service communication features such as identity, encryption, traffic policy, and telemetry. Understand the data plane, control plane, failure modes, and operational cost before adoption.
+## Scenario
 
-## What to learn here
+Retries can amplify an outage and mesh failure can affect every request. Bound retries and timeouts and test control-plane or data-plane failure modes.
 
-Describe a realistic workload, the operational constraint, and how this resource addresses it. Include a failure case and the signal an on-call engineer would inspect.
+## Operational design
 
-## Practice and verification
+A mesh typically combines workload identity, traffic policy, encryption, and telemetry through proxies or node-level data-plane components. It adds dependencies and can change retries, timeouts, and failure behavior.
 
-```sh
-kubectl get pods -A; kubectl get events -A; inspect mesh control-plane and proxy health
-```
+Before adopting this pattern, define the workload owner, failure signal, capacity expectation, and recovery action. Confirm which cluster add-on or external service implements any behavior not guaranteed by the Kubernetes API.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Review questions
 
-## Operational note
-
-A mesh adds dependencies to every request path. Keep application timeouts and retries bounded and avoid retry amplification during outages.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Which object is authoritative, and who changes it?
+- What happens during node, dependency, or controller failure?
+- What evidence should the on-call engineer inspect?
+- What is the cleanup, rollback, or data recovery path?

@@ -12,6 +12,6 @@ Always check the current context and namespace before changing cluster state.
 | `kubectl apply -f file.yaml` | Creates or updates declared resources. |
 | `kubectl diff -f file.yaml` | Shows differences from live objects without applying them. |
 | `kubectl rollout status deployment/<name> --timeout=120s` | Waits up to 120 seconds for rollout completion. |
-| `kubectl get events --sort-by=.lastTimestamp` | Orders recent namespace events by timestamp. |
+| `kubectl get events --sort-by=.metadata.creationTimestamp` | Orders recent namespace events by timestamp. |
 
 Replace angle-bracket placeholders before running. `-n` chooses a namespace, `-l` applies a label selector, and `-o wide` adds columns. Prefer read commands while diagnosing. Review manifests and context before `apply`, `delete`, or `scale`.

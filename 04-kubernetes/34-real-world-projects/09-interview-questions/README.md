@@ -1,24 +1,21 @@
-# Real-world Projects: Interview questions
+# Real-world Projects: interview questions
 
-Projects combine workloads, configuration, networking, storage, security, and operations into an application that can be deployed and recovered. Start with a small service and add constraints deliberately.
+## What problem does this resource solve?
 
-## What to learn here
+Combine workload, configuration, networking, storage, security, and operations into a deployable application.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+A useful project has a clear request path, declarative environment setup, health signals, bounded resource use, and a tested recovery story. A Pod being Running is only one success signal.
 
-```sh
-kubectl apply -k ./; kubectl rollout status deployment/NAME; kubectl get pods,svc,pvc -A
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `Deployment; Service; ConfigMap; Secret reference; PVC; probes; policies; telemetry` and use: ` kubectl apply -k ./; kubectl rollout status deployment/NAME -n NAMESPACE; kubectl get pods,svc,pvc -n NAMESPACE `
 
-## Operational note
+## What is a common failure mode?
 
-A project is complete when its owner can explain deployment, health signals, rollback, data recovery, and access boundaries—not only when Pods are Running.
+Projects often omit ownership, cleanup, network boundaries, and data recovery. Define those before adding optional tools or production-like complexity.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

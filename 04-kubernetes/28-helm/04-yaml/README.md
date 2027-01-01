@@ -1,24 +1,21 @@
-# Helm: YAML
+# Helm: YAML and API fields
 
-Helm packages Kubernetes resources as charts with values and release history. Keep defaults safe, document values, and inspect rendered manifests before installing or upgrading.
+The stable API group for this topic is `Helm CLI/chart API; external tool`. Confirm the API is served by the target cluster with `kubectl api-resources` and inspect schema help with `kubectl explain`.
 
-## What to learn here
+## Field map
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
+| Field | Role |
+| --- | --- |
+| `Chart.yaml` | Core declaration or identity for this resource. |
+| ` values.yaml` | Controls a key relationship, policy, or lifecycle choice. |
+| `status` | Read-only report of reconciliation and observed state. |
 
-## Practice and verification
+## Validate before apply
 
 ```sh
-helm lint ./chart; helm template RELEASE ./chart -f values.yaml; helm history RELEASE -n NAMESPACE
+kubectl explain KIND.spec
+kubectl diff -f FILE.yaml
+kubectl apply --dry-run=server -f FILE.yaml
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A rendered manifest is the useful review artifact. Check chart dependencies, hooks, immutable fields, and rollback implications before release.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Do not copy a manifest without checking namespace, selectors, ownership, and referenced resources. For CRDs and add-ons, use the schema from the installed version rather than assuming the upstream latest schema is present.

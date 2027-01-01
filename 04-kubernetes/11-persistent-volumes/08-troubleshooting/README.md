@@ -1,24 +1,22 @@
-# Persistent Volumes: Troubleshooting
+# Persistent Volumes: troubleshooting
 
-PersistentVolumes represent provisioned storage resources; PersistentVolumeClaims request storage for workloads. The binding process matches capacity, access modes, volume mode, and storage class.
+## Follow this evidence path
 
-## What to learn here
-
-Follow evidence from the resource status to events and dependent resources. Form one hypothesis, test it with a read-only command, then make the smallest reversible correction.
-
-## Practice and verification
+1. Confirm context and namespace.
+2. Read object status and conditions.
+3. Read recent events on the object and its controller.
+4. Inspect the dependent resource named in the spec.
+5. If a container is involved, inspect current and previous logs.
+6. Form one hypothesis and test it with one change.
 
 ```sh
-kubectl get pv,pvc -A; kubectl describe pvc CLAIM; kubectl get events --sort-by=.lastTimestamp
+kubectl get pv,pvc -A; kubectl describe pvc CLAIM -n NAMESPACE; kubectl get events -n NAMESPACE --sort-by=.metadata.creationTimestamp
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Topic-specific failure
 
-## Operational note
+A Pending claim may have no compatible PV or provisioner, or may wait for a consuming Pod due to volume binding mode. Inspect events and the StorageClass.
 
-A Pending claim is a scheduling and provisioning signal. Inspect its events and storage class before changing application Pods.
+## Recovery check
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+After correcting the cause, wait for reconciliation and verify both the primary object and its dependents. Record the change and confirm that the user-visible behavior has recovered.

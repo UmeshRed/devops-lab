@@ -1,24 +1,8 @@
-# Volumes: Best practices
+# Volumes: best practices
 
-Volumes give containers in a Pod access to files and storage. A volume can be ephemeral and share Pod lifetime, or backed by a PersistentVolumeClaim for data that must outlive a Pod.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl describe pod POD; kubectl exec POD -- df -h; kubectl get pvc,pv
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A container restart keeps the Pod volume, but deleting the Pod can remove ephemeral data. Use a claim for data that must survive Pod replacement.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** The Pod declares a volume source, then each container selects a mount path. emptyDir survives container restarts but is removed when the Pod is removed from its node; a PVC requests storage with a separate lifecycle.
+- **Use the fields intentionally.** Review `spec.volumes; volumeMounts; emptyDir; persistentVolumeClaim` and document non-default choices.
+- **Make failure visible.** A mount failure appears in Pod events; a permission failure may be caused by container UID, fsGroup, or storage-driver behavior.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

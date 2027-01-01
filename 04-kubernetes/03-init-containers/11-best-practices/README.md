@@ -1,24 +1,8 @@
-# Init containers: Best practices
+# Init containers: best practices
 
-Run ordered setup tasks to completion before application containers start. Use them for configuration rendering, permission preparation, and dependency checks that are safe to retry.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl describe pod POD; kubectl logs POD -c INIT_CONTAINER; kubectl get pod POD -o yaml
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-An init container that waits for a dependency can delay startup indefinitely. Give it bounded retries or a deadline and make the dependency available before rollout.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** Init containers run sequentially before application containers. A failed init container is retried according to Pod restart behavior; the application does not start until every init container succeeds.
+- **Use the fields intentionally.** Review `spec.initContainers; command; volumeMounts; restartPolicy` and document non-default choices.
+- **Make failure visible.** A Pod stuck at Init often has a failing command, image pull error, or volume permission problem. Check init-container events and logs before restarting the Pod.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

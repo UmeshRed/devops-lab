@@ -1,24 +1,19 @@
-# CronJobs: Common errors
+# CronJobs: common errors
 
-A CronJob creates Jobs on a schedule. Its concurrency policy, missed-run handling, and history limits control overlap and cleanup, but do not provide exactly-once execution.
+## The requested behavior does not appear
 
-## What to learn here
+**Likely cause:** the resource is not reconciled, a referenced object is missing, or the selected Pods do not match.
 
-For each symptom, connect the visible message to a likely cause and a confirming command. Avoid changing several variables at once because that hides the cause.
+**Check:** run `kubectl describe` on the resource, inspect its events and status, and compare `schedule; timeZone; concurrencyPolicy; startingDeadlineSeconds; successfulJobsHistoryLimit` with the live related objects.
 
-## Practice and verification
+**Correct:** fix one reference or field, apply the corrected manifest, and wait for the controller to report the expected state.
 
-```sh
-kubectl get cronjobs,jobs; kubectl describe cronjob NAME; kubectl create job --from=cronjob/NAME manual-run
-```
+## Resource remains pending or unavailable
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+A schedule is not an exactly-once guarantee. Long jobs with Allow can overlap; Forbid skips a run while the previous one is active. Make the job idempotent.
 
-## Operational note
+Use the command sequence in the [commands section](../05-commands/README.md); do not delete the object until its owner and data impact are understood.
 
-Treat scheduled work as possibly delayed or repeated. Make each run safe to retry and alert on failures and unusually long active Jobs.
+## Schema or version mismatch
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Check the API version served by the cluster and use `kubectl explain` against its schema. Custom resource definitions must be installed before their resources can be accepted.

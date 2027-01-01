@@ -1,24 +1,16 @@
-# Observability: Production operations
+# Observability: production operations
 
-Observability combines metrics, logs, and traces with useful labels and service context. Kubernetes health probes affect traffic and restarts; they are not substitutes for application telemetry or alerts.
+## Readiness checklist
 
-## What to learn here
+- **Ownership:** a named team owns the object, its controller, and its external dependencies.
+- **Capacity:** requests, limits, node placement, and quotas match measured behavior.
+- **Security:** permissions and container access are limited to what this resource requires.
+- **Observability:** operators can inspect conditions, events, logs, and user-visible signals.
+- **Change safety:** rollout, rollback, and deletion impact are understood.
+- **Recovery:** state or data has a tested backup and restore path when applicable.
 
-Define rollout, monitoring, rollback, capacity, backup or recovery, and access responsibilities. Practice the runbook in a safe environment and record assumptions.
+## Topic-specific operational risk
 
-## Practice and verification
+High-cardinality metric labels can overwhelm a metrics system. A liveness probe that fails during a dependency outage can trigger a restart storm.
 
-```sh
-kubectl get pods -A; kubectl logs POD -c CONTAINER --since=10m; kubectl describe pod POD
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Keep high-cardinality identifiers out of metric labels. Correlate a symptom with workload revision, node events, and application telemetry.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Kubernetes object health alone is not proof that the application is healthy. Define a post-change check from the user or dependent system’s point of view.

@@ -1,24 +1,18 @@
-# RBAC: Real-world use
+# RBAC: real-world use
 
-Role-based access control grants permissions through Roles or ClusterRoles bound to users, groups, or service accounts. Begin with the narrowest resource and verbs needed by a workload.
+## Scenario
 
-## What to learn here
+Granting list or watch on Secrets exposes their contents. Broad wildcards and ClusterRoleBindings often exceed the workload’s needs.
 
-Describe a realistic workload, the operational constraint, and how this resource addresses it. Include a failure case and the signal an on-call engineer would inspect.
+## Operational design
 
-## Practice and verification
+A Role grants verbs on resources inside one namespace. A ClusterRole can describe cluster-scoped or reusable permissions. Bindings attach those permissions to subjects; a ClusterRoleBinding is cluster-wide.
 
-```sh
-kubectl auth can-i VERB RESOURCE --as=USER -n NAMESPACE; kubectl get role,rolebinding -A; kubectl describe rolebinding NAME
-```
+Before adopting this pattern, define the workload owner, failure signal, capacity expectation, and recovery action. Confirm which cluster add-on or external service implements any behavior not guaranteed by the Kubernetes API.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Review questions
 
-## Operational note
-
-A namespace RoleBinding can bind a ClusterRole while limiting its grant to that namespace. Avoid broad cluster-admin grants for application identities.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Which object is authoritative, and who changes it?
+- What happens during node, dependency, or controller failure?
+- What evidence should the on-call engineer inspect?
+- What is the cleanup, rollback, or data recovery path?

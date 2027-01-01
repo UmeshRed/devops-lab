@@ -1,24 +1,8 @@
-# Service Mesh: Best practices
+# Service Mesh: best practices
 
-A service mesh manages service-to-service communication features such as identity, encryption, traffic policy, and telemetry. Understand the data plane, control plane, failure modes, and operational cost before adoption.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl get pods -A; kubectl get events -A; inspect mesh control-plane and proxy health
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A mesh adds dependencies to every request path. Keep application timeouts and retries bounded and avoid retry amplification during outages.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** A mesh typically combines workload identity, traffic policy, encryption, and telemetry through proxies or node-level data-plane components. It adds dependencies and can change retries, timeouts, and failure behavior.
+- **Use the fields intentionally.** Review `identity; mTLS; traffic policy; gateways; telemetry; control-plane health` and document non-default choices.
+- **Make failure visible.** Retries can amplify an outage and mesh failure can affect every request. Bound retries and timeouts and test control-plane or data-plane failure modes.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

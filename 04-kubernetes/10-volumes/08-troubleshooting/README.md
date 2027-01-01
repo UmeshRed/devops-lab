@@ -1,24 +1,22 @@
-# Volumes: Troubleshooting
+# Volumes: troubleshooting
 
-Volumes give containers in a Pod access to files and storage. A volume can be ephemeral and share Pod lifetime, or backed by a PersistentVolumeClaim for data that must outlive a Pod.
+## Follow this evidence path
 
-## What to learn here
-
-Follow evidence from the resource status to events and dependent resources. Form one hypothesis, test it with a read-only command, then make the smallest reversible correction.
-
-## Practice and verification
+1. Confirm context and namespace.
+2. Read object status and conditions.
+3. Read recent events on the object and its controller.
+4. Inspect the dependent resource named in the spec.
+5. If a container is involved, inspect current and previous logs.
+6. Form one hypothesis and test it with one change.
 
 ```sh
-kubectl describe pod POD; kubectl exec POD -- df -h; kubectl get pvc,pv
+kubectl describe pod POD; kubectl exec POD -c CONTAINER -- df -h; kubectl get pvc -n NAMESPACE
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Topic-specific failure
 
-## Operational note
+A mount failure appears in Pod events; a permission failure may be caused by container UID, fsGroup, or storage-driver behavior.
 
-A container restart keeps the Pod volume, but deleting the Pod can remove ephemeral data. Use a claim for data that must survive Pod replacement.
+## Recovery check
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+After correcting the cause, wait for reconciliation and verify both the primary object and its dependents. Record the change and confirm that the user-visible behavior has recovered.

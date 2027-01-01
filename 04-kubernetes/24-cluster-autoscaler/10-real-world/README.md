@@ -1,24 +1,18 @@
-# Cluster Autoscaler: Real-world use
+# Cluster Autoscaler: real-world use
 
-Cluster Autoscaler changes node group size when Pods cannot be scheduled or nodes are underused. It depends on cloud or infrastructure provider integration and cannot fix every scheduling constraint.
+## Scenario
 
-## What to learn here
+Adding nodes cannot fix a selector, taint, quota, topology, or storage constraint that the new nodes also fail. Read the scheduler’s exact reason first.
 
-Describe a realistic workload, the operational constraint, and how this resource addresses it. Include a failure case and the signal an on-call engineer would inspect.
+## Operational design
 
-## Practice and verification
+Cluster Autoscaler integrates with a supported cloud or infrastructure node group. It responds to unschedulable Pods and scale-down candidates, subject to constraints such as PDBs, local storage, affinity, and provider limits.
 
-```sh
-kubectl get nodes; kubectl describe pod POD; kubectl get events -A --sort-by=.lastTimestamp
-```
+Before adopting this pattern, define the workload owner, failure signal, capacity expectation, and recovery action. Confirm which cluster add-on or external service implements any behavior not guaranteed by the Kubernetes API.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Review questions
 
-## Operational note
-
-Unschedulable Pods need a reason: capacity, affinity, taints, or storage topology. More nodes will not resolve constraints that new nodes also fail.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Which object is authoritative, and who changes it?
+- What happens during node, dependency, or controller failure?
+- What evidence should the on-call engineer inspect?
+- What is the cleanup, rollback, or data recovery path?

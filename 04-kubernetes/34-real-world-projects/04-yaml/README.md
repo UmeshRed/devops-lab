@@ -1,24 +1,63 @@
-# Real-world Projects: YAML
+# Real World Projects: YAML example
 
-Projects combine workloads, configuration, networking, storage, security, and operations into an application that can be deployed and recovered. Start with a small service and add constraints deliberately.
+## A small stateless web tier with explicit resource bounds and health checks
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl apply -k ./; kubectl rollout status deployment/NAME; kubectl get pods,svc,pvc -A
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-settings
+data:
+  APP_MODE: learning
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: web}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.31.11-alpine
+          env:
+            - name: APP_MODE
+              valueFrom:
+                configMapKeyRef: {name: web-settings, key: APP_MODE}
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector: {app: web}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+This stateless example has no external ingress, persistent database, NetworkPolicy, or backup. Add those only when the project requirements call for them; document who operates each dependency.
 
-## Operational note
+## Inspect and verify
 
-A project is complete when its owner can explain deployment, health signals, rollback, data recovery, and access boundaries—not only when Pods are Running.
+```sh
+kubectl rollout status deployment/web; kubectl get deployment,service web; kubectl get pods -l app=web
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `real-world-projects.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f real-world-projects.yaml` after confirming that the referenced API and dependencies exist.

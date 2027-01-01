@@ -1,24 +1,21 @@
-# Horizontal Pod Autoscaler: Interview questions
+# Horizontal Pod Autoscaler: interview questions
 
-The HorizontalPodAutoscaler adjusts workload replica counts from metrics. It needs a scalable target and a metrics API; resource utilization calculations also depend on container requests.
+## What problem does this resource solve?
 
-## What to learn here
+Adjust a workload’s replica count using resource or custom metrics.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+The HPA controller periodically calculates desired replicas from observed metrics and target values. Resource utilization depends on resource requests; custom metrics require a compatible metrics pipeline.
 
-```sh
-kubectl get hpa -A; kubectl describe hpa NAME; kubectl top pods -n NAMESPACE
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `scaleTargetRef; minReplicas; maxReplicas; metrics; behavior` and use: ` kubectl get hpa -A; kubectl describe hpa NAME -n NAMESPACE; kubectl top pods -n NAMESPACE `
 
-## Operational note
+## What is a common failure mode?
 
-Missing metrics or resource requests can leave an HPA unable to calculate desired replicas. Check its conditions and events before changing thresholds.
+Unknown metrics or missing requests can prevent a replica recommendation. If HPA owns replicas, avoid manually setting the workload’s replica field.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

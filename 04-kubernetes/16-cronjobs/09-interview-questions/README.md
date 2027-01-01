@@ -1,24 +1,21 @@
-# CronJobs: Interview questions
+# CronJobs: interview questions
 
-A CronJob creates Jobs on a schedule. Its concurrency policy, missed-run handling, and history limits control overlap and cleanup, but do not provide exactly-once execution.
+## What problem does this resource solve?
 
-## What to learn here
+Create Jobs on a schedule and define how missed or overlapping runs behave.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+CronJob scheduling is approximate and can produce duplicate or missed runs. `concurrencyPolicy` governs only Jobs from the same CronJob. Set `timeZone` explicitly when wall-clock interpretation matters.
 
-```sh
-kubectl get cronjobs,jobs; kubectl describe cronjob NAME; kubectl create job --from=cronjob/NAME manual-run
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `schedule; timeZone; concurrencyPolicy; startingDeadlineSeconds; successfulJobsHistoryLimit` and use: ` kubectl get cronjobs,jobs -n NAMESPACE; kubectl describe cronjob NAME -n NAMESPACE; kubectl create job manual-run --from=cronjob/NAME -n NAMESPACE `
 
-## Operational note
+## What is a common failure mode?
 
-Treat scheduled work as possibly delayed or repeated. Make each run safe to retry and alert on failures and unusually long active Jobs.
+A schedule is not an exactly-once guarantee. Long jobs with Allow can overlap; Forbid skips a run while the previous one is active. Make the job idempotent.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

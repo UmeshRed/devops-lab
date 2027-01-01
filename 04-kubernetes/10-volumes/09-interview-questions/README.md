@@ -1,24 +1,21 @@
-# Volumes: Interview questions
+# Volumes: interview questions
 
-Volumes give containers in a Pod access to files and storage. A volume can be ephemeral and share Pod lifetime, or backed by a PersistentVolumeClaim for data that must outlive a Pod.
+## What problem does this resource solve?
 
-## What to learn here
+Share files among containers and connect a Pod to temporary or persistent storage.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+The Pod declares a volume source, then each container selects a mount path. emptyDir survives container restarts but is removed when the Pod is removed from its node; a PVC requests storage with a separate lifecycle.
 
-```sh
-kubectl describe pod POD; kubectl exec POD -- df -h; kubectl get pvc,pv
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `spec.volumes; volumeMounts; emptyDir; persistentVolumeClaim` and use: ` kubectl describe pod POD; kubectl exec POD -c CONTAINER -- df -h; kubectl get pvc -n NAMESPACE `
 
-## Operational note
+## What is a common failure mode?
 
-A container restart keeps the Pod volume, but deleting the Pod can remove ephemeral data. Use a claim for data that must survive Pod replacement.
+A mount failure appears in Pod events; a permission failure may be caused by container UID, fsGroup, or storage-driver behavior.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

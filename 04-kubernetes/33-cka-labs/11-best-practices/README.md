@@ -1,24 +1,8 @@
-# CKA Labs: Best practices
+# CKA Labs: best practices
 
-CKA-style practice builds speed with core Kubernetes administration tasks: context selection, resource inspection, manifests, networking, storage, scheduling, and troubleshooting. Use disposable clusters and verify every result.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl config current-context; kubectl get nodes; kubectl explain RESOURCE.spec; kubectl get events -A
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Always confirm the active context and namespace before a change. Practice recovery steps in a disposable environment, not a shared cluster.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** Strong exam practice depends on accurate context selection, efficient kubectl use, manifests, node operations, networking, storage, and evidence-driven troubleshooting. Confirm current exam objectives from the certifying organization.
+- **Use the fields intentionally.** Review `contexts; namespaces; nodes; workloads; Services; storage; RBAC; scheduling` and document non-default choices.
+- **Make failure visible.** A correct command sent to the wrong context or namespace can still change the wrong cluster. Verify context and scope before every mutation.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

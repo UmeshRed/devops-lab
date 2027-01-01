@@ -1,24 +1,35 @@
-# DaemonSets: YAML
+# Daemonsets: YAML example
 
-A DaemonSet ensures a Pod runs on each eligible node, or on a selected subset. Common uses include node-level logging, monitoring, networking, and storage agents.
+## A harmless lab DaemonSet to observe one Pod per eligible node
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get daemonset -A; kubectl describe daemonset NAME -n NAMESPACE; kubectl get pods -o wide
+```yaml
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-placement-lab
+spec:
+  selector:
+    matchLabels:
+      app: node-placement-lab
+  template:
+    metadata:
+      labels:
+        app: node-placement-lab
+    spec:
+      containers:
+        - name: sleeper
+          image: busybox:1.38.0
+          command: ["sh", "-c", "echo scheduled-on-$(hostname); sleep 3600"]
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+This is a placement exercise, not a production node agent. Real node agents may need host mounts, elevated capabilities, or host networking; add only requirements documented by the approved agent and cluster security policy.
 
-## Operational note
+## Inspect and verify
 
-Tolerations and node selectors determine where an agent lands. Review privileged access and host mounts carefully because node agents often have broad impact.
+```sh
+kubectl get daemonset node-placement-lab; kubectl get pods -l app=node-placement-lab -o wide
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `daemonsets.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f daemonsets.yaml` after confirming that the referenced API and dependencies exist.

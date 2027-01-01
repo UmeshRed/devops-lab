@@ -1,24 +1,18 @@
-# ConfigMaps: Real-world use
+# ConfigMaps: real-world use
 
-ConfigMaps hold non-confidential configuration as key-value data. Consume values as environment variables or mounted files, and roll workloads when applications must reload changed values.
+## Scenario
 
-## What to learn here
+A key mismatch can leave an environment variable unset or a file absent. Updating a ConfigMap does not automatically restart containers that consume environment variables.
 
-Describe a realistic workload, the operational constraint, and how this resource addresses it. Include a failure case and the signal an on-call engineer would inspect.
+## Operational design
 
-## Practice and verification
+A Pod can read ConfigMap values through environment variables or a volume. Environment values are fixed when the container starts; mounted files can update eventually, but the application must reload them.
 
-```sh
-kubectl create configmap app-settings --from-literal=LOG_LEVEL=info; kubectl describe configmap app-settings
-```
+Before adopting this pattern, define the workload owner, failure signal, capacity expectation, and recovery action. Confirm which cluster add-on or external service implements any behavior not guaranteed by the Kubernetes API.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Review questions
 
-## Operational note
-
-Mounted ConfigMap files update eventually, but environment variables do not change in an already-running process. Plan an explicit rollout or reload mechanism.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Which object is authoritative, and who changes it?
+- What happens during node, dependency, or controller failure?
+- What evidence should the on-call engineer inspect?
+- What is the cleanup, rollback, or data recovery path?

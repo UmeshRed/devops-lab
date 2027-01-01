@@ -1,24 +1,18 @@
-# Security Context: Real-world use
+# Security Context: real-world use
 
-Security contexts configure user and group identity, Linux capabilities, privilege escalation, seccomp, and filesystem behavior for a Pod or container. Align settings with the image and mounted storage.
+## Scenario
 
-## What to learn here
+A Pod can fail to start when an image requires root or a mounted directory is not writable by its configured UID. Inspect events and correct image or volume ownership.
 
-Describe a realistic workload, the operational constraint, and how this resource addresses it. Include a failure case and the signal an on-call engineer would inspect.
+## Operational design
 
-## Practice and verification
+Pod-level settings can establish user, group, and filesystem behavior; container-level settings can set capabilities and privilege escalation. Admission policy, runtime, kernel, and volume driver behavior affect enforcement.
 
-```sh
-kubectl get pod POD -o yaml; kubectl describe pod POD; kubectl exec POD -- id
-```
+Before adopting this pattern, define the workload owner, failure signal, capacity expectation, and recovery action. Confirm which cluster add-on or external service implements any behavior not guaranteed by the Kubernetes API.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Review questions
 
-## Operational note
-
-A stricter context can expose image assumptions such as writing to a root-owned directory. Fix image ownership and writable paths instead of granting broad privilege.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Which object is authoritative, and who changes it?
+- What happens during node, dependency, or controller failure?
+- What evidence should the on-call engineer inspect?
+- What is the cleanup, rollback, or data recovery path?

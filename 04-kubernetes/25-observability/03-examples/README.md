@@ -1,24 +1,15 @@
-# Observability: Examples
+# Observability: examples
 
-Observability combines metrics, logs, and traces with useful labels and service context. Kubernetes health probes affect traffic and restarts; they are not substitutes for application telemetry or alerts.
+## Example: High-cardinality metric labels can overwhelm a metrics system. A liveness probe that fails during a dependency outage can trigger a restart storm.
 
-## What to learn here
+Kubernetes exposes object status and events, but application telemetry requires instrumentation and a collection pipeline. Probes control readiness or restart behavior; they are not service-level monitoring.
 
-Build a minimal example first, then change one field and predict the result before applying it. Keep names and labels consistent so ownership and selection are easy to inspect.
+A useful example must make the relationship between configuration and observable behavior explicit. Inspect these fields first: `conditions; events; metrics; logs; traces; startupProbe; readinessProbe; livenessProbe`. The example should make one change at a time so the effect is attributable.
 
-## Practice and verification
+## Change one input
 
-```sh
-kubectl get pods -A; kubectl logs POD -c CONTAINER --since=10m; kubectl describe pod POD
-```
+Start with the chapter’s baseline manifest. Change one field related to `conditions`, predict the result, apply in a disposable namespace, and verify the status and dependent resources.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## What this example does not prove
 
-## Operational note
-
-Keep high-cardinality identifiers out of metric labels. Correlate a symptom with workload revision, node events, and application telemetry.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+A successful local exercise does not establish production availability, security, or backup behavior. Those depend on cluster add-ons and workload design.

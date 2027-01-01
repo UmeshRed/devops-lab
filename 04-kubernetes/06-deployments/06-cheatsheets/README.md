@@ -17,7 +17,7 @@ kubectl get pods -l app=web -o wide
 kubectl describe deployment web
 kubectl describe pod <pod-name>
 kubectl logs <pod-name> --previous
-kubectl get events --sort-by=.lastTimestamp
+kubectl get events --sort-by=.metadata.creationTimestamp
 ```
 
 Replace `<pod-name>` with an actual Pod name. `--previous` reads the last terminated container instance, if one exists.

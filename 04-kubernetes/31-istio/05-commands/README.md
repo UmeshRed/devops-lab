@@ -1,24 +1,17 @@
-# Istio: Commands
+# Istio: commands
 
-Istio adds service networking features through control-plane configuration and data-plane proxies or ambient components. Traffic policy, identity, telemetry, and gateways must match the installed Istio mode and version.
-
-## What to learn here
-
-Use read-only inspection first, then make a scoped change. Include namespace and resource names explicitly, and verify the result with get, describe, logs, or events.
-
-## Practice and verification
+Use read-only inspection before editing resources. Add `-n NAMESPACE` to namespaced objects; cluster-scoped resources such as Nodes and StorageClasses do not use a namespace.
 
 ```sh
-istioctl analyze -A; istioctl proxy-status; kubectl get gateways,virtualservices -A
+istioctl version; istioctl analyze -A; istioctl proxy-status; kubectl get gateways,virtualservices -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Command sequence
 
-## Operational note
+1. Confirm the current context and namespace.
+2. Get the object and its related objects.
+3. Describe it to read conditions and recent events.
+4. Read container logs when the failure is inside a Pod.
+5. Make one scoped change and repeat the same inspection.
 
-Istio APIs and behavior vary by release and deployment mode. Check the installed version and analyze configuration before applying examples.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Avoid `-o yaml` on Secrets or other objects that may contain sensitive values.

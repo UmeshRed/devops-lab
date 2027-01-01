@@ -1,24 +1,47 @@
-# Persistent Volumes: YAML
+# Persistent Volumes: YAML example
 
-PersistentVolumes represent provisioned storage resources; PersistentVolumeClaims request storage for workloads. The binding process matches capacity, access modes, volume mode, and storage class.
+## A PVC and Pod; the claim uses the cluster default StorageClass
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get pv,pvc -A; kubectl describe pvc CLAIM; kubectl get events --sort-by=.lastTimestamp
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: storage-consumer
+spec:
+  containers:
+    - name: app
+      image: busybox:1.38.0
+      command: ["sh", "-c", "echo durable-marker > /data/marker.txt; sleep 3600"]
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: app-data
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+`ReadWriteOnce` is a node-level mount mode, not a guarantee that only one Pod can use the claim. `ReadWriteOncePod` is the single-Pod mode when the CSI driver and sidecars support it.
 
-## Operational note
+This claim uses the cluster default StorageClass. If no default exists, the claim remains Pending; inspect `kubectl get storageclass` and set an available class only after checking its reclaim and topology behavior. PVC deletion can have data consequences.
 
-A Pending claim is a scheduling and provisioning signal. Inspect its events and storage class before changing application Pods.
+## Inspect and verify
 
-## References
+```sh
+kubectl get pvc,pv; kubectl describe pvc app-data; kubectl get pod storage-consumer; kubectl exec pod/storage-consumer -- cat /data/marker.txt
+```
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `persistent-volumes.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f persistent-volumes.yaml` after confirming that the referenced API and dependencies exist.

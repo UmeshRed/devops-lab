@@ -1,24 +1,8 @@
-# StatefulSets: Best practices
+# StatefulSets: best practices
 
-StatefulSets manage Pods that need stable identities, ordered lifecycle behavior, and often one persistent claim per replica. They are useful for clustered systems whose members cannot be treated as interchangeable.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl get statefulset,pods,pvc; kubectl describe statefulset NAME; kubectl rollout status statefulset/NAME
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-StatefulSet ordinals and persistent claims preserve identity, not application consistency. Follow the database or cluster software’s own replication and recovery procedures.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** A StatefulSet assigns stable ordinals and identities. A governing headless Service supplies stable DNS; volumeClaimTemplates create claims for each replica. StatefulSet identity does not provide database replication or consistency.
+- **Use the fields intentionally.** Review `spec.serviceName; spec.replicas; spec.volumeClaimTemplates; podManagementPolicy; updateStrategy` and document non-default choices.
+- **Make failure visible.** A Pod may remain Pending because its per-replica claim cannot provision or bind. Ordered rollout can wait on a Pod that never becomes Ready.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

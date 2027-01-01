@@ -1,24 +1,21 @@
-# Storage Classes: Interview questions
+# Storage Classes: interview questions
 
-A StorageClass describes dynamic volume provisioning, including the CSI provisioner and parameters. Claims can name a class explicitly or use the cluster default; the driver determines supported behavior.
+## What problem does this resource solve?
 
-## What to learn here
+Describe dynamic volume provisioning and the policy chosen by a PVC.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+A StorageClass names a CSI or other provisioner and may define parameters, reclaim policy, and binding timing. Those values are driver-specific; Kubernetes does not provide one universal storage backend.
 
-```sh
-kubectl get storageclass; kubectl describe storageclass CLASS; kubectl get pvc -A
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `provisioner; parameters; reclaimPolicy; volumeBindingMode; allowVolumeExpansion` and use: ` kubectl get storageclass; kubectl describe storageclass CLASS; kubectl get pvc -A `
 
-## Operational note
+## What is a common failure mode?
 
-A default class can silently select a backend with different performance, topology, or retention behavior. Make storage intent explicit for important workloads.
+A default StorageClass can provision unexpected storage. A PVC may remain Pending when the provisioner is absent, parameters are invalid, or topology cannot satisfy the workload.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

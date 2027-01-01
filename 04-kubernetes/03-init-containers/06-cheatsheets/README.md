@@ -1,24 +1,21 @@
-# Init containers: Cheat sheets
+# Init containers: cheat sheet
 
-Run ordered setup tasks to completion before application containers start. Use them for configuration rendering, permission preparation, and dependency checks that are safe to retry.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `spec.initContainers` |
+| What drives or selects it? | ` command` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A Pod stuck at Init often has a failing command, image pull error, or volume permission problem. Check init-container events and logs before restarting the Pod. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-kubectl describe pod POD; kubectl logs POD -c INIT_CONTAINER; kubectl get pod POD -o yaml
+kubectl get pod POD -w; kubectl describe pod POD; kubectl logs POD -c INIT --previous
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-An init container that waits for a dependency can delay startup indefinitely. Give it bounded retries or a deadline and make the dependency available before rollout.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

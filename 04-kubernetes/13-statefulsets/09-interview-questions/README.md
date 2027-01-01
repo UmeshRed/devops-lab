@@ -1,24 +1,21 @@
-# StatefulSets: Interview questions
+# StatefulSets: interview questions
 
-StatefulSets manage Pods that need stable identities, ordered lifecycle behavior, and often one persistent claim per replica. They are useful for clustered systems whose members cannot be treated as interchangeable.
+## What problem does this resource solve?
 
-## What to learn here
+Manage replicas with stable network identity and per-replica storage claims.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+A StatefulSet assigns stable ordinals and identities. A governing headless Service supplies stable DNS; volumeClaimTemplates create claims for each replica. StatefulSet identity does not provide database replication or consistency.
 
-```sh
-kubectl get statefulset,pods,pvc; kubectl describe statefulset NAME; kubectl rollout status statefulset/NAME
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `spec.serviceName; spec.replicas; spec.volumeClaimTemplates; podManagementPolicy; updateStrategy` and use: ` kubectl get statefulset,pods,pvc -n NAMESPACE; kubectl describe statefulset NAME; kubectl rollout status statefulset/NAME `
 
-## Operational note
+## What is a common failure mode?
 
-StatefulSet ordinals and persistent claims preserve identity, not application consistency. Follow the database or cluster software’s own replication and recovery procedures.
+A Pod may remain Pending because its per-replica claim cannot provision or bind. Ordered rollout can wait on a Pod that never becomes Ready.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

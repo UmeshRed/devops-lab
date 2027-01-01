@@ -1,24 +1,21 @@
-# Ingress: Interview questions
+# Ingress: interview questions
 
-Ingress defines HTTP and HTTPS routing rules, but needs an Ingress controller to implement them. Hostnames, paths, TLS configuration, and controller-specific annotations determine the external request path.
+## What problem does this resource solve?
 
-## What to learn here
+Route HTTP and HTTPS through an Ingress controller; the Ingress API is stable but frozen while Gateway API evolves.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+An Ingress object describes host and path routing. A controller must implement the rules and provide an address. DNS, TLS, class selection, backend Service, and controller behavior all matter. For new advanced traffic features, evaluate Gateway API.
 
-```sh
-kubectl get ingress -A; kubectl describe ingress NAME; kubectl get ingressclass
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `spec.ingressClassName; rules; pathType; backend.service; tls` and use: ` kubectl get ingress,ingressclass -A; kubectl describe ingress NAME -n NAMESPACE; kubectl get endpointslices -n NAMESPACE `
 
-## Operational note
+## What is a common failure mode?
 
-Ingress is an API contract, not a load balancer by itself. Confirm the controller, DNS, certificate, and backend Service are all configured.
+Creating an Ingress without a controller does not expose a route. A route with no endpoints often points to a Service selector or readiness issue.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

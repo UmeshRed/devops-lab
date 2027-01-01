@@ -1,71 +1,35 @@
 # Cluster Autoscaler
 
-Cluster Autoscaler changes node group size when Pods cannot be scheduled or nodes are underused. It depends on cloud or infrastructure provider integration and cannot fix every scheduling constraint.
+Adjust node-group capacity when Pods cannot schedule or nodes are safely underused.
 
-## Learning goals
+## Mental model
 
-- Explain the resource lifecycle and how Kubernetes reports its state.
-- Write and review a minimal manifest for the common use case.
-- Diagnose a failure using status, events, and related resources.
-- Identify the security, reliability, or operational trade-off before using it in production.
+Cluster Autoscaler integrates with a supported cloud or infrastructure node group. It responds to unschedulable Pods and scale-down candidates, subject to constraints such as PDBs, local storage, affinity, and provider limits.
 
-## How it works
+Cluster Autoscaler watches unschedulable Pods and provider-managed node groups. Node-group bounds and discovery settings are installation-specific; inspect the provider integration and autoscaler logs alongside Kubernetes scheduler events.
 
-Kubernetes accepts the desired configuration through the API server. A controller or other component observes that configuration, performs work, and updates status. The controller may retry when dependencies are unavailable, so the application and its operations should account for delayed or repeated actions.
-
-The central fields to recognize are `node groups; scale-up; scale-down; expander; disruption controls`. Start with these fields, then inspect the API reference for optional settings supported by the cluster version.
-
-## First investigation
+## First checks
 
 ```sh
-kubectl get nodes; kubectl describe pod POD; kubectl get events -A --sort-by=.lastTimestamp
+kubectl get nodes; kubectl describe pod POD; kubectl get events -A --sort-by=.metadata.creationTimestamp
 ```
 
-Record the namespace, current object status, recent events, and any dependent resources before changing anything.
+Start with the object, its status, recent events, and its dependencies. Do not infer success from object creation alone.
 
-## Minimal workflow
+## Failure to understand
 
-1. Choose a disposable namespace and verify the active context.
-2. Apply a small manifest with explicit names, labels, and resource references.
-3. Wait for the controller to reconcile and inspect status and events.
-4. Test the intended behavior from the workload or client that depends on it.
-5. Change one field, observe the difference, and clean up the lab resources.
+Adding nodes cannot fix a selector, taint, quota, topology, or storage constraint that the new nodes also fail. Read the scheduler’s exact reason first.
 
-## Failure cases to practice
+## Practice exercise
 
-Unschedulable Pods need a reason: capacity, affinity, taints, or storage topology. More nodes will not resolve constraints that new nodes also fail.
+Use the [read-only lab](02-labs/README.md) to classify one unschedulable Pod. Only run a scale-up exercise in an isolated provider sandbox with explicit capacity and cost limits.
 
-Also test an invalid reference or selector in a disposable environment. Find the error in the object status or event stream, fix the input, and confirm that reconciliation recovers.
+## Operational boundary
 
-## Review checklist
+Cluster Autoscaler integrates with a supported cloud or infrastructure node group. It responds to unschedulable Pods and scale-down candidates, subject to constraints such as PDBs, local storage, affinity, and provider limits.
 
-- Is the target namespace and context correct?
-- Are labels, selectors, names, and references consistent?
-- Does the workload have the permissions and resources it needs?
-- Can the operation be retried safely?
-- What status, metric, event, or log proves it is healthy?
-- What is the rollback or data recovery path?
+For core APIs, confirm the fields served by the target cluster. For add-ons, storage drivers, CNIs, and cloud integrations, verify behavior against the implementation and version actually installed.
 
-## Further reading
+## References
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
-
-## Numbered learning sections
-
-| Section |
-| --- |
-| [Theory](01-theory/README.md) |
-| [Labs](02-labs/README.md) |
-| [Examples](03-examples/README.md) |
-| [YAML](04-yaml/README.md) |
-| [Commands](05-commands/README.md) |
-| [Cheat sheets](06-cheatsheets/README.md) |
-| [Common errors](07-common-errors/README.md) |
-| [Troubleshooting](08-troubleshooting/README.md) |
-| [Interview questions](09-interview-questions/README.md) |
-| [Real-world](10-real-world/README.md) |
-| [Best practices](11-best-practices/README.md) |
-| [Production](12-production/README.md) |
-| [Diagrams](13-diagrams/README.md) |
-| [References](14-references/README.md) |
+- [Cluster Autoscaler](14-references/README.md)

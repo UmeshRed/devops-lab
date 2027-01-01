@@ -1,24 +1,8 @@
-# Vertical Pod Autoscaler: Best practices
+# Vertical Pod Autoscaler: best practices
 
-Vertical Pod Autoscaler components recommend or apply resource request changes. Modes determine whether recommendations only appear or Pods can be updated or recreated; disruption and controller interaction matter.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl get vpa -A; kubectl describe vpa NAME; kubectl get pods -n NAMESPACE
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Verify the VPA installation and update mode before use. Avoid having horizontal and vertical policies fight over the same resource signal.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** VPA needs its recommender and admission/update components installed. Modes determine whether it only recommends or changes requests, sometimes by recreating Pods. Compatibility with HPA and workload disruption must be evaluated.
+- **Use the fields intentionally.** Review `targetRef; updatePolicy.updateMode; resourcePolicy; status.recommendation` and document non-default choices.
+- **Make failure visible.** A missing VPA CRD or controller means no recommendation is produced. Check installation and conditions before changing workload requests.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

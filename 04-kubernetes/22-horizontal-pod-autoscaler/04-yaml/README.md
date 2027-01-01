@@ -1,24 +1,36 @@
-# Horizontal Pod Autoscaler: YAML
+# Horizontal Pod Autoscaler: YAML example
 
-The HorizontalPodAutoscaler adjusts workload replica counts from metrics. It needs a scalable target and a metrics API; resource utilization calculations also depend on container requests.
+## An HPA uses CPU utilization relative to container requests
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get hpa -A; kubectl describe hpa NAME; kubectl top pods -n NAMESPACE
+```yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+This HPA requires a target Deployment named `web`, CPU requests on its containers, and a Metrics API implementation such as metrics-server. The HPA, not a manual `replicas` edit, should own the scale target.
 
-## Operational note
+## Inspect and verify
 
-Missing metrics or resource requests can leave an HPA unable to calculate desired replicas. Check its conditions and events before changing thresholds.
+```sh
+kubectl describe hpa web; kubectl get hpa web -w
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `horizontal-pod-autoscaler.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f horizontal-pod-autoscaler.yaml` after confirming that the referenced API and dependencies exist.

@@ -1,24 +1,15 @@
-# Services: Examples
+# Services: examples
 
-A Service provides a stable virtual address for a changing set of Pods. Selectors create EndpointSlices from matching, ready Pods; the Service type controls how clients reach that address.
+## Example: If the Service exists but has no ready endpoints, check labels, namespace, Pod readiness, and named or numeric targetPort values.
 
-## What to learn here
+A selector-based Service resolves matching Pods into EndpointSlices. ClusterIP is the usual in-cluster address; NodePort and LoadBalancer expose traffic through cluster and provider behavior.
 
-Build a minimal example first, then change one field and predict the result before applying it. Keep names and labels consistent so ownership and selection are easy to inspect.
+A useful example must make the relationship between configuration and observable behavior explicit. Inspect these fields first: `spec.type; spec.selector; spec.ports.port; targetPort; status`. The example should make one change at a time so the effect is attributable.
 
-## Practice and verification
+## Change one input
 
-```sh
-kubectl get svc,endpointslices; kubectl describe svc SERVICE; kubectl port-forward service/SERVICE 8080:80
-```
+Start with the chapter’s baseline manifest. Change one field related to `spec.type`, predict the result, apply in a disposable namespace, and verify the status and dependent resources.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## What this example does not prove
 
-## Operational note
-
-A Service with no endpoints usually has a selector, namespace, readiness, or port mismatch. Confirm EndpointSlices before debugging the network path.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+A successful local exercise does not establish production availability, security, or backup behavior. Those depend on cluster add-ons and workload design.

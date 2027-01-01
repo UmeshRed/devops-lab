@@ -1,24 +1,29 @@
-# Storage Classes: YAML
+# Storage Classes: YAML example
 
-A StorageClass describes dynamic volume provisioning, including the CSI provisioner and parameters. Claims can name a class explicitly or use the cluster default; the driver determines supported behavior.
+## A claim names a StorageClass that must already exist in the cluster
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get storageclass; kubectl describe storageclass CLASS; kubectl get pvc -A
+```yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reports
+spec:
+  storageClassName: standard
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+`standard` is an example of a class name, not a built-in Kubernetes class. Replace it with a name returned by `kubectl get storageclass`; the cluster administrator and storage driver determine supported provisioner parameters.
 
-## Operational note
+## Inspect and verify
 
-A default class can silently select a backend with different performance, topology, or retention behavior. Make storage intent explicit for important workloads.
+```sh
+kubectl get storageclass; kubectl describe storageclass standard; kubectl describe pvc reports
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `storage-classes.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f storage-classes.yaml` after confirming that the referenced API and dependencies exist.

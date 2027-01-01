@@ -1,24 +1,22 @@
-# DaemonSets: Labs
+# DaemonSets: lab
 
-A DaemonSet ensures a Pod runs on each eligible node, or on a selected subset. Common uses include node-level logging, monitoring, networking, and storage agents.
+This exercise is scoped to a disposable namespace. Check `kubectl config current-context` first and use a namespace where you can safely create and delete the listed objects.
 
-## What to learn here
+## Exercise
 
-Use a disposable namespace and record the starting state. Apply one small change, observe status and events, then clean up only the resources created by the exercise.
-
-## Practice and verification
+1. Create or select a namespace named `k8s-daemonsets`.
+2. Apply the smallest manifest in the chapter’s [YAML section](../04-yaml/README.md), adjusting names to that namespace.
+3. Run the inspection commands below and record the resource status, events, and related objects.
+4. Change one relevant field, predict the effect, then compare the observed result.
 
 ```sh
-kubectl get daemonset -A; kubectl describe daemonset NAME -n NAMESPACE; kubectl get pods -o wide
+kubectl get daemonset -A; kubectl get pods -o wide -l app=agent; kubectl describe daemonset NAME -n NAMESPACE
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Expected evidence
 
-## Operational note
+The target object should show a status that matches the requested behavior. For this topic, pay particular attention to: spec.template; nodeSelector; affinity; tolerations; updateStrategy. If the result differs, use the [troubleshooting section](../08-troubleshooting/README.md) before making another change.
 
-Tolerations and node selectors determine where an agent lands. Review privileged access and host mounts carefully because node agents often have broad impact.
+## Cleanup
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Delete only the resources created for this exercise with `kubectl delete -f FILE` or the exact named objects. Confirm the namespace contains no lab objects before reusing it.

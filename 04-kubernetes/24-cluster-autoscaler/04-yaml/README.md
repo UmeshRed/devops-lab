@@ -1,24 +1,22 @@
-# Cluster Autoscaler: YAML
+# Cluster Autoscaler: configuration and provider boundary
 
-Cluster Autoscaler changes node group size when Pods cannot be scheduled or nodes are underused. It depends on cloud or infrastructure provider integration and cannot fix every scheduling constraint.
+Cluster Autoscaler has no single portable Kubernetes manifest. Its deployment, permissions, node-group discovery, and scaling settings are tied to a cloud or infrastructure provider and the cluster installation. Use the configuration reference matching the installed release and provider.
 
-## What to learn here
+## Workload-side YAML that creates scale-up demand
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
+A Pod can become unschedulable when its resource requests do not fit available nodes. Set requests from measurements; do not inflate them just to force a scaling event. For a safe test, use an isolated node group with a documented maximum and cost boundary.
 
-## Practice and verification
+## Inspect before changing autoscaler settings
 
 ```sh
-kubectl get nodes; kubectl describe pod POD; kubectl get events -A --sort-by=.lastTimestamp
+kubectl describe pod POD
+kubectl get nodes -L topology.kubernetes.io/zone
+kubectl get events -A --sort-by=.metadata.creationTimestamp
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Unschedulable Pods need a reason: capacity, affinity, taints, or storage topology. More nodes will not resolve constraints that new nodes also fail.
+Read the scheduler’s unschedulable reason first. More nodes cannot fix incompatible affinity, taints, quota, storage topology, or a node group maximum.
 
 ## References
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- [Cluster Autoscaler project and provider documentation](https://github.com/kubernetes/autoscaler/tree/master/cluster-autoscaler)
+- [Kubernetes scheduling](https://kubernetes.io/docs/concepts/scheduling-eviction/)

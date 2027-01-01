@@ -1,24 +1,21 @@
-# Labels and selectors: Interview questions
+# Labels and selectors: interview questions
 
-Use labels to classify Kubernetes objects and selectors to find the intended set. Services and controllers depend on selectors matching the right Pods, so label conventions are part of application correctness.
+## What problem does this resource solve?
 
-## What to learn here
+Classify objects with labels and select intended objects for controllers and traffic.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+A selector is a query over object labels. A controller selector defines its managed Pod set; a Service selector defines its backend set. These roles are separate and should not overlap accidentally.
 
-```sh
-kubectl get pods --show-labels; kubectl get pods -l app=api,track=stable; kubectl describe service SERVICE
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `metadata.labels; spec.selector.matchLabels; matchExpressions` and use: ` kubectl get pods --show-labels; kubectl get pods -l app=web,track=stable; kubectl get endpointslices -A `
 
-## Operational note
+## What is a common failure mode?
 
-A selector that is too broad can route traffic to the wrong workload; a selector that is too narrow can leave a Service with no endpoints.
+A Service with no endpoints commonly has a selector mismatch, a wrong namespace, or Pods that are not ready. Compare selector and Pod labels.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

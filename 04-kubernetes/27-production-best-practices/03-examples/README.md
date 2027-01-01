@@ -1,24 +1,15 @@
-# Production Best Practices: Examples
+# Production Best Practices: examples
 
-Production readiness spans rollout safety, capacity, access control, recovery, observability, and ownership. Define what healthy service means and rehearse rollback and restore paths before incidents.
+## Example: A PodDisruptionBudget covers some voluntary disruptions, not node failures or application correctness. Replicas on one failure domain still share risk.
 
-## What to learn here
+A reliable service needs enough replicas across meaningful failure domains, well-defined health, bounded resource use, safe rollout behavior, and tested recovery. Kubernetes objects alone do not guarantee application availability.
 
-Build a minimal example first, then change one field and predict the result before applying it. Keep names and labels consistent so ownership and selection are easy to inspect.
+A useful example must make the relationship between configuration and observable behavior explicit. Inspect these fields first: `probes; topologySpreadConstraints; PDB; rollout strategy; resource requests; RBAC`. The example should make one change at a time so the effect is attributable.
 
-## Practice and verification
+## Change one input
 
-```sh
-kubectl rollout status deployment/NAME; kubectl get pdb -A; kubectl get events -A
-```
+Start with the chapter’s baseline manifest. Change one field related to `probes`, predict the result, apply in a disposable namespace, and verify the status and dependent resources.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## What this example does not prove
 
-## Operational note
-
-A PodDisruptionBudget limits some voluntary disruptions; it does not guarantee availability during failures or replace capacity planning.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+A successful local exercise does not establish production availability, security, or backup behavior. Those depend on cluster add-ons and workload design.

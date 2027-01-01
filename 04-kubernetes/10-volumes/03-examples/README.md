@@ -1,24 +1,15 @@
-# Volumes: Examples
+# Volumes: examples
 
-Volumes give containers in a Pod access to files and storage. A volume can be ephemeral and share Pod lifetime, or backed by a PersistentVolumeClaim for data that must outlive a Pod.
+## Example: A mount failure appears in Pod events; a permission failure may be caused by container UID, fsGroup, or storage-driver behavior.
 
-## What to learn here
+The Pod declares a volume source, then each container selects a mount path. emptyDir survives container restarts but is removed when the Pod is removed from its node; a PVC requests storage with a separate lifecycle.
 
-Build a minimal example first, then change one field and predict the result before applying it. Keep names and labels consistent so ownership and selection are easy to inspect.
+A useful example must make the relationship between configuration and observable behavior explicit. Inspect these fields first: `spec.volumes; volumeMounts; emptyDir; persistentVolumeClaim`. The example should make one change at a time so the effect is attributable.
 
-## Practice and verification
+## Change one input
 
-```sh
-kubectl describe pod POD; kubectl exec POD -- df -h; kubectl get pvc,pv
-```
+Start with the chapter’s baseline manifest. Change one field related to `spec.volumes`, predict the result, apply in a disposable namespace, and verify the status and dependent resources.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## What this example does not prove
 
-## Operational note
-
-A container restart keeps the Pod volume, but deleting the Pod can remove ephemeral data. Use a claim for data that must survive Pod replacement.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+A successful local exercise does not establish production availability, security, or backup behavior. Those depend on cluster add-ons and workload design.

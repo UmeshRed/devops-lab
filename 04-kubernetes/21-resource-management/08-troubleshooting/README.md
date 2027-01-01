@@ -1,24 +1,22 @@
-# Resource Management: Troubleshooting
+# Resource Management: troubleshooting
 
-Requests guide scheduling and contribute to resource guarantees; limits constrain consumption for supported resources. Set CPU and memory based on observed behavior, then inspect throttling, OOM kills, and placement.
+## Follow this evidence path
 
-## What to learn here
-
-Follow evidence from the resource status to events and dependent resources. Form one hypothesis, test it with a read-only command, then make the smallest reversible correction.
-
-## Practice and verification
+1. Confirm context and namespace.
+2. Read object status and conditions.
+3. Read recent events on the object and its controller.
+4. Inspect the dependent resource named in the spec.
+5. If a container is involved, inspect current and previous logs.
+6. Form one hypothesis and test it with one change.
 
 ```sh
-kubectl top pods -A; kubectl describe pod POD; kubectl get resourcequota,limitrange -A
+kubectl describe pod POD; kubectl top pods -n NAMESPACE; kubectl get resourcequota,limitrange -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Topic-specific failure
 
-## Operational note
+A Pod can be Pending when requests do not fit; a container can restart after OOM; CPU throttling may increase latency. Use events and metrics to distinguish them.
 
-Memory above a container limit can trigger an OOM kill. CPU limits can throttle work; requests that are too high can leave capacity unusable.
+## Recovery check
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+After correcting the cause, wait for reconciliation and verify both the primary object and its dependents. Record the change and confirm that the user-visible behavior has recovered.

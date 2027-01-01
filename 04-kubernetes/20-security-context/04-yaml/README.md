@@ -1,24 +1,40 @@
-# Security Context: YAML
+# Security Context: YAML example
 
-Security contexts configure user and group identity, Linux capabilities, privilege escalation, seccomp, and filesystem behavior for a Pod or container. Align settings with the image and mounted storage.
+## A non-root Pod with a read-only root filesystem and a writable temporary mount
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get pod POD -o yaml; kubectl describe pod POD; kubectl exec POD -- id
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: restricted-web
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: web
+      image: nginx:1.31.11-alpine
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Inspect and verify
 
-## Operational note
+```sh
+kubectl get pod restricted-web; kubectl describe pod restricted-web; kubectl exec restricted-web -- id
+```
 
-A stricter context can expose image assumptions such as writing to a root-owned directory. Fix image ownership and writable paths instead of granting broad privilege.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `security-context.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f security-context.yaml` after confirming that the referenced API and dependencies exist.

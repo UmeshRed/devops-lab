@@ -1,24 +1,16 @@
-# Jobs: Production operations
+# Jobs: production operations
 
-A Job runs Pods until a finite task succeeds the required number of times. Completion mode, parallelism, backoff, and deadlines shape retry behavior; the task itself should tolerate duplicate execution.
+## Readiness checklist
 
-## What to learn here
+- **Ownership:** a named team owns the object, its controller, and its external dependencies.
+- **Capacity:** requests, limits, node placement, and quotas match measured behavior.
+- **Security:** permissions and container access are limited to what this resource requires.
+- **Observability:** operators can inspect conditions, events, logs, and user-visible signals.
+- **Change safety:** rollout, rollback, and deletion impact are understood.
+- **Recovery:** state or data has a tested backup and restore path when applicable.
 
-Define rollout, monitoring, rollback, capacity, backup or recovery, and access responsibilities. Practice the runbook in a safe environment and record assumptions.
+## Topic-specific operational risk
 
-## Practice and verification
+A Job with repeated failures may have a bad command, missing input, insufficient permissions, or a resource problem. Inspect Pod logs and Job events.
 
-```sh
-kubectl get jobs,pods; kubectl logs job/JOB; kubectl describe job JOB
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Retries can repeat side effects after a timeout or node loss. Make batch operations idempotent or use an application-level deduplication key.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Kubernetes object health alone is not proof that the application is healthy. Define a post-change check from the user or dependent system’s point of view.

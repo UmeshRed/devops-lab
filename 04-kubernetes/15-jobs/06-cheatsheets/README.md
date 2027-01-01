@@ -1,24 +1,21 @@
-# Jobs: Cheat sheets
+# Jobs: cheat sheet
 
-A Job runs Pods until a finite task succeeds the required number of times. Completion mode, parallelism, backoff, and deadlines shape retry behavior; the task itself should tolerate duplicate execution.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `completions` |
+| What drives or selects it? | ` parallelism` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A Job with repeated failures may have a bad command, missing input, insufficient permissions, or a resource problem. Inspect Pod logs and Job events. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-kubectl get jobs,pods; kubectl logs job/JOB; kubectl describe job JOB
+kubectl get jobs,pods -n NAMESPACE; kubectl describe job NAME -n NAMESPACE; kubectl logs job/NAME -n NAMESPACE
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-Retries can repeat side effects after a timeout or node loss. Make batch operations idempotent or use an application-level deduplication key.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

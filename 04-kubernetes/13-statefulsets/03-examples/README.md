@@ -1,24 +1,15 @@
-# StatefulSets: Examples
+# StatefulSets: examples
 
-StatefulSets manage Pods that need stable identities, ordered lifecycle behavior, and often one persistent claim per replica. They are useful for clustered systems whose members cannot be treated as interchangeable.
+## Example: A Pod may remain Pending because its per-replica claim cannot provision or bind. Ordered rollout can wait on a Pod that never becomes Ready.
 
-## What to learn here
+A StatefulSet assigns stable ordinals and identities. A governing headless Service supplies stable DNS; volumeClaimTemplates create claims for each replica. StatefulSet identity does not provide database replication or consistency.
 
-Build a minimal example first, then change one field and predict the result before applying it. Keep names and labels consistent so ownership and selection are easy to inspect.
+A useful example must make the relationship between configuration and observable behavior explicit. Inspect these fields first: `spec.serviceName; spec.replicas; spec.volumeClaimTemplates; podManagementPolicy; updateStrategy`. The example should make one change at a time so the effect is attributable.
 
-## Practice and verification
+## Change one input
 
-```sh
-kubectl get statefulset,pods,pvc; kubectl describe statefulset NAME; kubectl rollout status statefulset/NAME
-```
+Start with the chapter’s baseline manifest. Change one field related to `spec.serviceName`, predict the result, apply in a disposable namespace, and verify the status and dependent resources.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## What this example does not prove
 
-## Operational note
-
-StatefulSet ordinals and persistent claims preserve identity, not application consistency. Follow the database or cluster software’s own replication and recovery procedures.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+A successful local exercise does not establish production availability, security, or backup behavior. Those depend on cluster add-ons and workload design.

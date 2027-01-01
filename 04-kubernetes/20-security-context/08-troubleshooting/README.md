@@ -1,24 +1,22 @@
-# Security Context: Troubleshooting
+# Security Context: troubleshooting
 
-Security contexts configure user and group identity, Linux capabilities, privilege escalation, seccomp, and filesystem behavior for a Pod or container. Align settings with the image and mounted storage.
+## Follow this evidence path
 
-## What to learn here
-
-Follow evidence from the resource status to events and dependent resources. Form one hypothesis, test it with a read-only command, then make the smallest reversible correction.
-
-## Practice and verification
+1. Confirm context and namespace.
+2. Read object status and conditions.
+3. Read recent events on the object and its controller.
+4. Inspect the dependent resource named in the spec.
+5. If a container is involved, inspect current and previous logs.
+6. Form one hypothesis and test it with one change.
 
 ```sh
-kubectl get pod POD -o yaml; kubectl describe pod POD; kubectl exec POD -- id
+kubectl get pod POD -o yaml; kubectl exec POD -c CONTAINER -- id; kubectl describe pod POD
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Topic-specific failure
 
-## Operational note
+A Pod can fail to start when an image requires root or a mounted directory is not writable by its configured UID. Inspect events and correct image or volume ownership.
 
-A stricter context can expose image assumptions such as writing to a root-owned directory. Fix image ownership and writable paths instead of granting broad privilege.
+## Recovery check
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+After correcting the cause, wait for reconciliation and verify both the primary object and its dependents. Record the change and confirm that the user-visible behavior has recovered.

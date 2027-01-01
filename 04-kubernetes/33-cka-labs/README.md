@@ -1,71 +1,35 @@
 # CKA Labs
 
-CKA-style practice builds speed with core Kubernetes administration tasks: context selection, resource inspection, manifests, networking, storage, scheduling, and troubleshooting. Use disposable clusters and verify every result.
+Practice Kubernetes cluster administration tasks under time pressure in a disposable cluster.
 
-## Learning goals
+## Mental model
 
-- Explain the resource lifecycle and how Kubernetes reports its state.
-- Write and review a minimal manifest for the common use case.
-- Diagnose a failure using status, events, and related resources.
-- Identify the security, reliability, or operational trade-off before using it in production.
+Strong exam practice depends on accurate context selection, efficient kubectl use, manifests, node operations, networking, storage, and evidence-driven troubleshooting. Confirm current exam objectives from the certifying organization.
 
-## How it works
+This chapter is a practice curriculum, not one Kubernetes resource. Exam objectives and allowed tools can change, so confirm the current objectives with the certifying organization and practice against a disposable cluster.
 
-Kubernetes accepts the desired configuration through the API server. A controller or other component observes that configuration, performs work, and updates status. The controller may retry when dependencies are unavailable, so the application and its operations should account for delayed or repeated actions.
-
-The central fields to recognize are `contexts; imperative commands; manifests; nodes; workloads; storage`. Start with these fields, then inspect the API reference for optional settings supported by the cluster version.
-
-## First investigation
+## First checks
 
 ```sh
 kubectl config current-context; kubectl get nodes; kubectl explain RESOURCE.spec; kubectl get events -A
 ```
 
-Record the namespace, current object status, recent events, and any dependent resources before changing anything.
+Start with the object, its status, recent events, and its dependencies. Do not infer success from object creation alone.
 
-## Minimal workflow
+## Failure to understand
 
-1. Choose a disposable namespace and verify the active context.
-2. Apply a small manifest with explicit names, labels, and resource references.
-3. Wait for the controller to reconcile and inspect status and events.
-4. Test the intended behavior from the workload or client that depends on it.
-5. Change one field, observe the difference, and clean up the lab resources.
+A correct command sent to the wrong context or namespace can still change the wrong cluster. Verify context and scope before every mutation.
 
-## Failure cases to practice
+## Practice exercise
 
-Always confirm the active context and namespace before a change. Practice recovery steps in a disposable environment, not a shared cluster.
+Use the [time-boxed administration exercise](02-labs/README.md) in a disposable cluster. Verify the current exam objectives with the certifying organization before structuring a study plan.
 
-Also test an invalid reference or selector in a disposable environment. Find the error in the object status or event stream, fix the input, and confirm that reconciliation recovers.
+## Operational boundary
 
-## Review checklist
+Strong exam practice depends on accurate context selection, efficient kubectl use, manifests, node operations, networking, storage, and evidence-driven troubleshooting. Confirm current exam objectives from the certifying organization.
 
-- Is the target namespace and context correct?
-- Are labels, selectors, names, and references consistent?
-- Does the workload have the permissions and resources it needs?
-- Can the operation be retried safely?
-- What status, metric, event, or log proves it is healthy?
-- What is the rollback or data recovery path?
+For core APIs, confirm the fields served by the target cluster. For add-ons, storage drivers, CNIs, and cloud integrations, verify behavior against the implementation and version actually installed.
 
-## Further reading
+## References
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
-
-## Numbered learning sections
-
-| Section |
-| --- |
-| [Theory](01-theory/README.md) |
-| [Labs](02-labs/README.md) |
-| [Examples](03-examples/README.md) |
-| [YAML](04-yaml/README.md) |
-| [Commands](05-commands/README.md) |
-| [Cheat sheets](06-cheatsheets/README.md) |
-| [Common errors](07-common-errors/README.md) |
-| [Troubleshooting](08-troubleshooting/README.md) |
-| [Interview questions](09-interview-questions/README.md) |
-| [Real-world](10-real-world/README.md) |
-| [Best practices](11-best-practices/README.md) |
-| [Production](12-production/README.md) |
-| [Diagrams](13-diagrams/README.md) |
-| [References](14-references/README.md) |
+- [CKA Labs](14-references/README.md)

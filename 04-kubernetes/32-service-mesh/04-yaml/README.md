@@ -1,24 +1,22 @@
-# Service Mesh: YAML
+# Service Mesh: configuration is implementation-specific
 
-A service mesh manages service-to-service communication features such as identity, encryption, traffic policy, and telemetry. Understand the data plane, control plane, failure modes, and operational cost before adoption.
+There is no Kubernetes core Service Mesh object. A mesh may use custom resources, sidecar injection labels, Gateway API resources, or node-level data-plane configuration. Those schemas and installation steps depend on the chosen implementation and version.
 
-## What to learn here
+## Review the data path before copying YAML
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
+Map the client, data plane, server, identity policy, and telemetry path. Then use the documentation for the installed mesh to configure one feature at a time. Validate generated or rendered resources and check whether the workload is enrolled in the mesh.
 
-## Practice and verification
+## Operational questions
+
+- Which traffic is captured, and which traffic bypasses the mesh?
+- How are retries and timeouts bounded?
+- What happens during control-plane or proxy failure?
+- Which identity and policy apply to each workload?
 
 ```sh
-kubectl get pods -A; kubectl get events -A; inspect mesh control-plane and proxy health
+kubectl get pods -A
+kubectl get events -A --sort-by=.metadata.creationTimestamp
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A mesh adds dependencies to every request path. Keep application timeouts and retries bounded and avoid retry amplification during outages.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- [Istio concepts](https://istio.io/latest/docs/concepts/what-is-istio/)
+- [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/)

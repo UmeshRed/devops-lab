@@ -1,24 +1,18 @@
-# Jobs: Real-world use
+# Jobs: real-world use
 
-A Job runs Pods until a finite task succeeds the required number of times. Completion mode, parallelism, backoff, and deadlines shape retry behavior; the task itself should tolerate duplicate execution.
+## Scenario
 
-## What to learn here
+A Job with repeated failures may have a bad command, missing input, insufficient permissions, or a resource problem. Inspect Pod logs and Job events.
 
-Describe a realistic workload, the operational constraint, and how this resource addresses it. Include a failure case and the signal an on-call engineer would inspect.
+## Operational design
 
-## Practice and verification
+A Job controller retries failed Pods according to backoff and completion settings. A process can finish successfully while its side effect was already performed; design work to tolerate duplicate attempts.
 
-```sh
-kubectl get jobs,pods; kubectl logs job/JOB; kubectl describe job JOB
-```
+Before adopting this pattern, define the workload owner, failure signal, capacity expectation, and recovery action. Confirm which cluster add-on or external service implements any behavior not guaranteed by the Kubernetes API.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Review questions
 
-## Operational note
-
-Retries can repeat side effects after a timeout or node loss. Make batch operations idempotent or use an application-level deduplication key.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Which object is authoritative, and who changes it?
+- What happens during node, dependency, or controller failure?
+- What evidence should the on-call engineer inspect?
+- What is the cleanup, rollback, or data recovery path?

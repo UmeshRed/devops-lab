@@ -1,24 +1,21 @@
-# Volumes: Cheat sheets
+# Volumes: cheat sheet
 
-Volumes give containers in a Pod access to files and storage. A volume can be ephemeral and share Pod lifetime, or backed by a PersistentVolumeClaim for data that must outlive a Pod.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `spec.volumes` |
+| What drives or selects it? | ` volumeMounts` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A mount failure appears in Pod events; a permission failure may be caused by container UID, fsGroup, or storage-driver behavior. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-kubectl describe pod POD; kubectl exec POD -- df -h; kubectl get pvc,pv
+kubectl describe pod POD; kubectl exec POD -c CONTAINER -- df -h; kubectl get pvc -n NAMESPACE
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-A container restart keeps the Pod volume, but deleting the Pod can remove ephemeral data. Use a claim for data that must survive Pod replacement.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

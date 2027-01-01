@@ -1,24 +1,43 @@
-# Troubleshooting: YAML
+# Troubleshooting: YAML example
 
-Troubleshoot from the user-visible symptom toward the responsible layer: request path, Service endpoints, Pod readiness, container state, scheduling, and dependencies. Capture evidence before changing the system.
+## A deliberately unmatched selector demonstrates an empty Service endpoint set
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get events -A --sort-by=.lastTimestamp; kubectl describe pod POD; kubectl logs POD -c CONTAINER --previous
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  labels:
+    app: api
+spec:
+  containers:
+    - name: api
+      image: nginx:1.31.11-alpine
+      ports:
+        - name: http
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  selector:
+    app: api-v2
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+This is intentionally misconfigured for a disposable lab: the Service selector does not match the Pod. Confirm there are no EndpointSlice endpoints, change the selector to `app: api`, and verify the endpoint appears. Do not leave the broken Service deployed.
 
-## Operational note
+## Inspect and verify
 
-A restart count is a clue, not a diagnosis. Check previous-container logs, events, probes, resource pressure, and recent changes together.
+```sh
+kubectl get pods --show-labels; kubectl get endpointslices -l kubernetes.io/service-name=api
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `troubleshooting.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f troubleshooting.yaml` after confirming that the referenced API and dependencies exist.

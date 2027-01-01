@@ -1,24 +1,16 @@
-# Kustomize: Labs
+# Kustomize: render and review lab
 
-Kustomize composes Kubernetes YAML through bases, overlays, patches, generators, and transformations without a template language. Use overlays to express environment differences explicitly.
+This exercise uses the Kustomize renderer integrated with `kubectl`; it does not require a cluster mutation.
 
-## What to learn here
+## Exercise
 
-Use a disposable namespace and record the starting state. Apply one small change, observe status and events, then clean up only the resources created by the exercise.
+1. Create a base directory with a small Deployment and Service manifest.
+2. Add `base/kustomization.yaml` listing both resources.
+3. Create `overlays/dev/kustomization.yaml` referencing the base and a narrow patch that changes replicas to two.
+4. Render with `kubectl kustomize ./overlays/dev`.
+5. Confirm the rendered Deployment selector still matches the Pod-template labels and that the Service still selects those Pods.
+6. If a cluster is available, run `kubectl diff -k ./overlays/dev` and review every change before considering apply.
 
-## Practice and verification
+## Cleanup
 
-```sh
-kubectl kustomize ./overlays/dev; kubectl diff -k ./overlays/prod; kubectl apply -k ./overlays/dev
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Review the fully rendered output. Overlays can accidentally replace lists or selectors in ways that change workload behavior.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Rendering creates no cluster objects. If you applied the overlay, delete only the resources from that overlay or its namespace.

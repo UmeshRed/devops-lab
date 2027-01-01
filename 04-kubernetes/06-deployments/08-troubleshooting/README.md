@@ -16,7 +16,7 @@ Compare desired replicas with ready and available replicas. The ReplicaSet list 
 
 ```bash
 kubectl describe deployment web
-kubectl get events --sort-by=.lastTimestamp
+kubectl get events --sort-by=.metadata.creationTimestamp
 ```
 
 Events commonly reveal scheduling failures, image pulls, failed probes, and policy rejections. They are time-limited; collect them early during an incident.

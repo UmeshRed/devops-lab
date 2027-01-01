@@ -1,24 +1,52 @@
-# ConfigMaps: YAML
+# Configmaps: YAML example
 
-ConfigMaps hold non-confidential configuration as key-value data. Consume values as environment variables or mounted files, and roll workloads when applications must reload changed values.
+## Non-secret settings injected as environment and mounted file
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl create configmap app-settings --from-literal=LOG_LEVEL=info; kubectl describe configmap app-settings
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-settings
+data:
+  LOG_LEVEL: info
+  page.html: |
+    <!doctype html>
+    <title>Configured by a ConfigMap</title>
+    <h1>ConfigMap mounted content</h1>
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: configmap-web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.31.11-alpine
+      env:
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: web-settings
+              key: LOG_LEVEL
+      volumeMounts:
+        - name: page
+          mountPath: /usr/share/nginx/html
+          readOnly: true
+  volumes:
+    - name: page
+      configMap:
+        name: web-settings
+        items:
+          - key: page.html
+            path: index.html
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Inspect and verify
 
-## Operational note
+```sh
+kubectl get configmap web-settings -o yaml; kubectl exec pod/configmap-web -- printenv LOG_LEVEL
+```
 
-Mounted ConfigMap files update eventually, but environment variables do not change in an already-running process. Plan an explicit rollout or reload mechanism.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `configmaps.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f configmaps.yaml` after confirming that the referenced API and dependencies exist.

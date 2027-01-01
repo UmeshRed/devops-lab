@@ -1,24 +1,39 @@
-# CronJobs: YAML
+# Cronjobs: YAML example
 
-A CronJob creates Jobs on a schedule. Its concurrency policy, missed-run handling, and history limits control overlap and cleanup, but do not provide exactly-once execution.
+## A short-lived lab schedule using an explicit UTC timezone
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get cronjobs,jobs; kubectl describe cronjob NAME; kubectl create job --from=cronjob/NAME manual-run
+```yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: minute-check
+spec:
+  schedule: "*/5 * * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: check
+              image: busybox:1.38.0
+              command: ["sh", "-c", "date -u"]
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+The schedule is intentionally every five minutes for a short lab. Delete the CronJob after observing one run. CronJob execution is approximate and may be missed or duplicated; production work must be safe to retry.
 
-## Operational note
+## Inspect and verify
 
-Treat scheduled work as possibly delayed or repeated. Make each run safe to retry and alert on failures and unusually long active Jobs.
+```sh
+kubectl get cronjob,jobs; kubectl describe cronjob minute-check
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `cronjobs.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f cronjobs.yaml` after confirming that the referenced API and dependencies exist.

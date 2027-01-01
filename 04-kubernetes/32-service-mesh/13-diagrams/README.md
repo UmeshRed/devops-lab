@@ -1,24 +1,14 @@
-# Service Mesh: Diagrams
+# Service Mesh: architecture diagram
 
-A service mesh manages service-to-service communication features such as identity, encryption, traffic policy, and telemetry. Understand the data plane, control plane, failure modes, and operational cost before adoption.
-
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-kubectl get pods -A; kubectl get events -A; inspect mesh control-plane and proxy health
+```mermaid
+flowchart LR
+  AppA[Client application] --> SideA[Client data plane]
+  SideA -->|identity and policy| SideB[Server data plane]
+  SideB --> AppB[Server application]
+  Control[Mesh control plane] --> SideA
+  Control --> SideB
+  SideA --> Telemetry[Telemetry pipeline]
+  SideB --> Telemetry
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A mesh adds dependencies to every request path. Keep application timeouts and retries bounded and avoid retry amplification during outages.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+This is a conceptual request path; real meshes may use proxies, node agents, or other data-plane designs. Identify retries, timeouts, identity, and bypass paths in the selected implementation before operating it.

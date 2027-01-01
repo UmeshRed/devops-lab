@@ -1,24 +1,21 @@
-# Istio: Cheat sheets
+# Istio: cheat sheet
 
-Istio adds service networking features through control-plane configuration and data-plane proxies or ambient components. Traffic policy, identity, telemetry, and gateways must match the installed Istio mode and version.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `Gateway` |
+| What drives or selects it? | ` VirtualService` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A valid custom resource may still target the wrong host, subset, gateway, or namespace. Check analysis output and proxy config against the installed version and mode. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-istioctl analyze -A; istioctl proxy-status; kubectl get gateways,virtualservices -A
+istioctl version; istioctl analyze -A; istioctl proxy-status; kubectl get gateways,virtualservices -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-Istio APIs and behavior vary by release and deployment mode. Check the installed version and analyze configuration before applying examples.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

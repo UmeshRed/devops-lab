@@ -1,24 +1,19 @@
-# Storage Classes: Common errors
+# Storage Classes: common errors
 
-A StorageClass describes dynamic volume provisioning, including the CSI provisioner and parameters. Claims can name a class explicitly or use the cluster default; the driver determines supported behavior.
+## The requested behavior does not appear
 
-## What to learn here
+**Likely cause:** the resource is not reconciled, a referenced object is missing, or the selected Pods do not match.
 
-For each symptom, connect the visible message to a likely cause and a confirming command. Avoid changing several variables at once because that hides the cause.
+**Check:** run `kubectl describe` on the resource, inspect its events and status, and compare `provisioner; parameters; reclaimPolicy; volumeBindingMode; allowVolumeExpansion` with the live related objects.
 
-## Practice and verification
+**Correct:** fix one reference or field, apply the corrected manifest, and wait for the controller to report the expected state.
 
-```sh
-kubectl get storageclass; kubectl describe storageclass CLASS; kubectl get pvc -A
-```
+## Resource remains pending or unavailable
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+A default StorageClass can provision unexpected storage. A PVC may remain Pending when the provisioner is absent, parameters are invalid, or topology cannot satisfy the workload.
 
-## Operational note
+Use the command sequence in the [commands section](../05-commands/README.md); do not delete the object until its owner and data impact are understood.
 
-A default class can silently select a backend with different performance, topology, or retention behavior. Make storage intent explicit for important workloads.
+## Schema or version mismatch
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Check the API version served by the cluster and use `kubectl explain` against its schema. Custom resource definitions must be installed before their resources can be accepted.

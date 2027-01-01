@@ -1,24 +1,21 @@
-# Storage Classes: Cheat sheets
+# Storage Classes: cheat sheet
 
-A StorageClass describes dynamic volume provisioning, including the CSI provisioner and parameters. Claims can name a class explicitly or use the cluster default; the driver determines supported behavior.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `provisioner` |
+| What drives or selects it? | ` parameters` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A default StorageClass can provision unexpected storage. A PVC may remain Pending when the provisioner is absent, parameters are invalid, or topology cannot satisfy the workload. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
 kubectl get storageclass; kubectl describe storageclass CLASS; kubectl get pvc -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-A default class can silently select a backend with different performance, topology, or retention behavior. Make storage intent explicit for important workloads.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

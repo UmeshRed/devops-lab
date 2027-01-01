@@ -1,24 +1,17 @@
-# Kustomize: Theory
+# Kustomize: theory
 
-Kustomize composes Kubernetes YAML through bases, overlays, patches, generators, and transformations without a template language. Use overlays to express environment differences explicitly.
+Compose plain Kubernetes manifests with bases, overlays, patches, generators, and transformations.
 
-## What to learn here
+## Controller and resource model
 
-Explain the object model and reconciliation loop. Identify which controller owns the resource, what desired state it stores, and which status fields show progress or failure.
+A base describes common resources; overlays add environment-specific changes. Kustomize renders the final YAML before kubectl applies it, making rendered output review essential.
 
-## Practice and verification
+The important API fields are `kustomization.yaml; resources; patches; configMapGenerator; images; namespace`. Learn which component reads each field, what status it writes, and which dependent objects are created or selected.
 
-```sh
-kubectl kustomize ./overlays/dev; kubectl diff -k ./overlays/prod; kubectl apply -k ./overlays/dev
-```
+## Boundary to remember
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Kubernetes stores and reconciles API objects, while add-ons, network plugins, storage drivers, and applications implement parts of the behavior. Verify which component owns a behavior in the cluster you operate.
 
-## Operational note
+## Explain it back
 
-Review the fully rendered output. Overlays can accidentally replace lists or selectors in ways that change workload behavior.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Describe the desired state, the reconciler, the success signal, and one failure condition. Compare this resource with the nearest alternative and state why the lifecycle is different.

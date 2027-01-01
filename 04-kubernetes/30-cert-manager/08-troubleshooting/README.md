@@ -1,24 +1,22 @@
-# cert-manager: Troubleshooting
+# cert-manager: troubleshooting
 
-cert-manager automates certificate lifecycle through Issuer or ClusterIssuer resources and Certificate requests. Issuance depends on an issuer-specific challenge, identity, and reachable validation path.
+## Follow this evidence path
 
-## What to learn here
-
-Follow evidence from the resource status to events and dependent resources. Form one hypothesis, test it with a read-only command, then make the smallest reversible correction.
-
-## Practice and verification
+1. Confirm context and namespace.
+2. Read object status and conditions.
+3. Read recent events on the object and its controller.
+4. Inspect the dependent resource named in the spec.
+5. If a container is involved, inspect current and previous logs.
+6. Form one hypothesis and test it with one change.
 
 ```sh
-kubectl get issuer,clusterissuer,certificate -A; kubectl describe certificate NAME; kubectl get challenges,orders -A
+kubectl get issuer,clusterissuer,certificate -A; kubectl describe certificate NAME -n NAMESPACE; kubectl get challenges,orders -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Topic-specific failure
 
-## Operational note
+A certificate can remain not Ready because issuer credentials, DNS propagation, HTTP routing, or challenge permissions are wrong. Follow status and events down the resource chain.
 
-Certificate readiness is a chain of resources. Inspect events on the Certificate, request, Order, and Challenge, and protect issuer credentials.
+## Recovery check
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+After correcting the cause, wait for reconciliation and verify both the primary object and its dependents. Record the change and confirm that the user-visible behavior has recovered.

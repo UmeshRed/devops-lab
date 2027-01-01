@@ -1,24 +1,22 @@
-# Ingress: Troubleshooting
+# Ingress: troubleshooting
 
-Ingress defines HTTP and HTTPS routing rules, but needs an Ingress controller to implement them. Hostnames, paths, TLS configuration, and controller-specific annotations determine the external request path.
+## Follow this evidence path
 
-## What to learn here
-
-Follow evidence from the resource status to events and dependent resources. Form one hypothesis, test it with a read-only command, then make the smallest reversible correction.
-
-## Practice and verification
+1. Confirm context and namespace.
+2. Read object status and conditions.
+3. Read recent events on the object and its controller.
+4. Inspect the dependent resource named in the spec.
+5. If a container is involved, inspect current and previous logs.
+6. Form one hypothesis and test it with one change.
 
 ```sh
-kubectl get ingress -A; kubectl describe ingress NAME; kubectl get ingressclass
+kubectl get ingress,ingressclass -A; kubectl describe ingress NAME -n NAMESPACE; kubectl get endpointslices -n NAMESPACE
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Topic-specific failure
 
-## Operational note
+Creating an Ingress without a controller does not expose a route. A route with no endpoints often points to a Service selector or readiness issue.
 
-Ingress is an API contract, not a load balancer by itself. Confirm the controller, DNS, certificate, and backend Service are all configured.
+## Recovery check
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+After correcting the cause, wait for reconciliation and verify both the primary object and its dependents. Record the change and confirm that the user-visible behavior has recovered.

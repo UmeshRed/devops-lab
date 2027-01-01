@@ -1,24 +1,22 @@
-# Labels and selectors: Troubleshooting
+# Labels and selectors: troubleshooting
 
-Use labels to classify Kubernetes objects and selectors to find the intended set. Services and controllers depend on selectors matching the right Pods, so label conventions are part of application correctness.
+## Follow this evidence path
 
-## What to learn here
-
-Follow evidence from the resource status to events and dependent resources. Form one hypothesis, test it with a read-only command, then make the smallest reversible correction.
-
-## Practice and verification
+1. Confirm context and namespace.
+2. Read object status and conditions.
+3. Read recent events on the object and its controller.
+4. Inspect the dependent resource named in the spec.
+5. If a container is involved, inspect current and previous logs.
+6. Form one hypothesis and test it with one change.
 
 ```sh
-kubectl get pods --show-labels; kubectl get pods -l app=api,track=stable; kubectl describe service SERVICE
+kubectl get pods --show-labels; kubectl get pods -l app=web,track=stable; kubectl get endpointslices -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Topic-specific failure
 
-## Operational note
+A Service with no endpoints commonly has a selector mismatch, a wrong namespace, or Pods that are not ready. Compare selector and Pod labels.
 
-A selector that is too broad can route traffic to the wrong workload; a selector that is too narrow can leave a Service with no endpoints.
+## Recovery check
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+After correcting the cause, wait for reconciliation and verify both the primary object and its dependents. Record the change and confirm that the user-visible behavior has recovered.

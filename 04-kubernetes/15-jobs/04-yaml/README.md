@@ -1,24 +1,32 @@
-# Jobs: YAML
+# Jobs: YAML example
 
-A Job runs Pods until a finite task succeeds the required number of times. Completion mode, parallelism, backoff, and deadlines shape retry behavior; the task itself should tolerate duplicate execution.
+## A finite Job with one successful completion
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get jobs,pods; kubectl logs job/JOB; kubectl describe job JOB
+```yaml
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report-once
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 2
+  activeDeadlineSeconds: 120
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: report
+          image: busybox:1.38.0
+          command: ["sh", "-c", "echo report-finished"]
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Inspect and verify
 
-## Operational note
+```sh
+kubectl get job,pods; kubectl logs job/report-once
+```
 
-Retries can repeat side effects after a timeout or node loss. Make batch operations idempotent or use an application-level deduplication key.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `jobs.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f jobs.yaml` after confirming that the referenced API and dependencies exist.

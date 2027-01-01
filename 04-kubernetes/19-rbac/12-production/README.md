@@ -1,24 +1,16 @@
-# RBAC: Production operations
+# RBAC: production operations
 
-Role-based access control grants permissions through Roles or ClusterRoles bound to users, groups, or service accounts. Begin with the narrowest resource and verbs needed by a workload.
+## Readiness checklist
 
-## What to learn here
+- **Ownership:** a named team owns the object, its controller, and its external dependencies.
+- **Capacity:** requests, limits, node placement, and quotas match measured behavior.
+- **Security:** permissions and container access are limited to what this resource requires.
+- **Observability:** operators can inspect conditions, events, logs, and user-visible signals.
+- **Change safety:** rollout, rollback, and deletion impact are understood.
+- **Recovery:** state or data has a tested backup and restore path when applicable.
 
-Define rollout, monitoring, rollback, capacity, backup or recovery, and access responsibilities. Practice the runbook in a safe environment and record assumptions.
+## Topic-specific operational risk
 
-## Practice and verification
+Granting list or watch on Secrets exposes their contents. Broad wildcards and ClusterRoleBindings often exceed the workload’s needs.
 
-```sh
-kubectl auth can-i VERB RESOURCE --as=USER -n NAMESPACE; kubectl get role,rolebinding -A; kubectl describe rolebinding NAME
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A namespace RoleBinding can bind a ClusterRole while limiting its grant to that namespace. Avoid broad cluster-admin grants for application identities.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Kubernetes object health alone is not proof that the application is healthy. Define a post-change check from the user or dependent system’s point of view.

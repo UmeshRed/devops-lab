@@ -1,24 +1,14 @@
-# RBAC: References
+# RBAC: references
 
-Role-based access control grants permissions through Roles or ClusterRoles bound to users, groups, or service accounts. Begin with the narrowest resource and verbs needed by a workload.
+## Official documentation
 
-## What to learn here
-
-Use official Kubernetes or project documentation for API behavior and version-specific fields. Record the relevant concepts and verify examples against the cluster version in use.
-
-## Practice and verification
-
-```sh
-kubectl auth can-i VERB RESOURCE --as=USER -n NAMESPACE; kubectl get role,rolebinding -A; kubectl describe rolebinding NAME
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A namespace RoleBinding can bind a ClusterRole while limiting its grant to that namespace. Avoid broad cluster-admin grants for application identities.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
+- [Kubernetes documentation for RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)
 - [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+
+## Version and implementation checks
+
+The Kubernetes API server version, enabled APIs, and installed add-ons determine what a cluster accepts. Check `kubectl version`, `kubectl api-resources`, and the installed CRD or controller documentation before using version-sensitive fields. Provider, CNI, CSI, Helm, cert-manager, and service-mesh behavior may not be part of the Kubernetes core API.
+
+## Reference hygiene
+
+Use the official resource documentation for semantics, and the installed implementation’s docs for provider-specific parameters. Avoid copying old blog manifests when the API schema has changed.

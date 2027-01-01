@@ -40,7 +40,7 @@ metadata:
 spec:
   containers:
     - name: app
-      image: busybox:1.36.1
+      image: busybox:1.38.0
       command: ["sh", "-c", "sleep 3600"]
       env:
         - name: DB_USER

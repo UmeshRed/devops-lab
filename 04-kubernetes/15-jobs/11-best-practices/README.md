@@ -1,24 +1,8 @@
-# Jobs: Best practices
+# Jobs: best practices
 
-A Job runs Pods until a finite task succeeds the required number of times. Completion mode, parallelism, backoff, and deadlines shape retry behavior; the task itself should tolerate duplicate execution.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl get jobs,pods; kubectl logs job/JOB; kubectl describe job JOB
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Retries can repeat side effects after a timeout or node loss. Make batch operations idempotent or use an application-level deduplication key.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** A Job controller retries failed Pods according to backoff and completion settings. A process can finish successfully while its side effect was already performed; design work to tolerate duplicate attempts.
+- **Use the fields intentionally.** Review `completions; parallelism; backoffLimit; activeDeadlineSeconds; ttlSecondsAfterFinished` and document non-default choices.
+- **Make failure visible.** A Job with repeated failures may have a bad command, missing input, insufficient permissions, or a resource problem. Inspect Pod logs and Job events.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

@@ -1,24 +1,14 @@
-# ReplicaSets: References
+# ReplicaSets: references
 
-A ReplicaSet maintains a desired number of matching Pods. In normal application delivery, a Deployment owns ReplicaSets and creates new ones for revisions; learn the controller directly to understand reconciliation and ownership.
+## Official documentation
 
-## What to learn here
-
-Use official Kubernetes or project documentation for API behavior and version-specific fields. Record the relevant concepts and verify examples against the cluster version in use.
-
-## Practice and verification
-
-```sh
-kubectl get rs; kubectl describe rs NAME; kubectl scale rs NAME --replicas=3
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Do not edit a Deployment-managed ReplicaSet to make a lasting change. The parent Deployment can reconcile it back to its Pod template.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
+- [Kubernetes documentation for ReplicaSets](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/)
 - [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+
+## Version and implementation checks
+
+The Kubernetes API server version, enabled APIs, and installed add-ons determine what a cluster accepts. Check `kubectl version`, `kubectl api-resources`, and the installed CRD or controller documentation before using version-sensitive fields. Provider, CNI, CSI, Helm, cert-manager, and service-mesh behavior may not be part of the Kubernetes core API.
+
+## Reference hygiene
+
+Use the official resource documentation for semantics, and the installed implementation’s docs for provider-specific parameters. Avoid copying old blog manifests when the API schema has changed.

@@ -35,7 +35,7 @@ metadata:
 spec:
   initContainers:
     - name: create-page
-      image: busybox:1.36.1
+      image: busybox:1.38.0
       command: ["sh", "-c", "echo 'Prepared by init container' > /work/index.html"]
       volumeMounts:
         - name: web-content

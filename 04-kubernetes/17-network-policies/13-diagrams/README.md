@@ -1,24 +1,17 @@
-# Network Policies: Diagrams
+# Network Policies: diagrams
 
-NetworkPolicies express allowed Pod traffic for network plugins that enforce them. Policies are additive, namespace-scoped, and select Pods; verify the cluster CNI supports enforcement before relying on them.
+## Resource and reconciliation path
 
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-kubectl get networkpolicy -A; kubectl describe networkpolicy NAME; kubectl get pods --show-labels
+```mermaid
+flowchart LR
+  User[Operator or GitOps] --> API[API server: networking.k8s.io/v1]
+  API --> Desired[Desired Network Policies object]
+  Desired --> Controller[Relevant controller or add-on]
+  Controller --> Runtime[Pods, storage, or network behavior]
+  Runtime --> Status[Status and events]
+  Status --> User
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Reading the diagram
 
-## Operational note
-
-A policy object can exist without being enforced by the cluster network plugin. Test both allowed and denied flows from representative Pods.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+The API object is the request. The responsible controller or add-on performs work, and status plus events provide evidence. The runtime result can still depend on the scheduler, node, network plugin, storage driver, or application.

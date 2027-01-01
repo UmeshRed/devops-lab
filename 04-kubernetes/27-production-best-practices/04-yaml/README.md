@@ -1,24 +1,59 @@
-# Production Best Practices: YAML
+# Production Best Practices: YAML example
 
-Production readiness spans rollout safety, capacity, access control, recovery, observability, and ownership. Define what healthy service means and rehearse rollback and restore paths before incidents.
+## A production-oriented Deployment template showing availability, placement, and safe probes
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl rollout status deployment/NAME; kubectl get pdb -A; kubectl get events -A
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  replicas: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      terminationGracePeriodSeconds: 30
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: api
+      containers:
+        - name: api
+          image: nginx:1.31.11-alpine
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          readinessProbe:
+            httpGet: {path: /, port: http}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+This is a teaching template, not a production-ready application manifest. Add an application-specific health endpoint, image digest policy, PodDisruptionBudget where appropriate, security admission labels, and tested capacity and failure-domain requirements. `ScheduleAnyway` allows placement when strict spreading cannot be met.
 
-## Operational note
+## Inspect and verify
 
-A PodDisruptionBudget limits some voluntary disruptions; it does not guarantee availability during failures or replace capacity planning.
+```sh
+kubectl rollout status deployment/api; kubectl get pods -l app=api -o wide; kubectl get pdb -A
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `production-best-practices.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f production-best-practices.yaml` after confirming that the referenced API and dependencies exist.

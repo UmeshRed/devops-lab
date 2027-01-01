@@ -1,24 +1,21 @@
-# Production Best Practices: Cheat sheets
+# Production Best Practices: cheat sheet
 
-Production readiness spans rollout safety, capacity, access control, recovery, observability, and ownership. Define what healthy service means and rehearse rollback and restore paths before incidents.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `probes` |
+| What drives or selects it? | ` topologySpreadConstraints` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A PodDisruptionBudget covers some voluntary disruptions, not node failures or application correctness. Replicas on one failure domain still share risk. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-kubectl rollout status deployment/NAME; kubectl get pdb -A; kubectl get events -A
+kubectl rollout status deployment/NAME -n NAMESPACE; kubectl get pdb -A; kubectl get events -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-A PodDisruptionBudget limits some voluntary disruptions; it does not guarantee availability during failures or replace capacity planning.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

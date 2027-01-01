@@ -1,24 +1,19 @@
-# Secrets: Common errors
+# Secrets: common errors
 
-Secrets carry sensitive values to workloads. Base64 encoding in a manifest is not encryption; restrict RBAC, enable encryption at rest, avoid committing real values, and prefer an external secret provider when available.
+## The requested behavior does not appear
 
-## What to learn here
+**Likely cause:** the resource is not reconciled, a referenced object is missing, or the selected Pods do not match.
 
-For each symptom, connect the visible message to a likely cause and a confirming command. Avoid changing several variables at once because that hides the cause.
+**Check:** run `kubectl describe` on the resource, inspect its events and status, and compare `type; data; stringData; secretKeyRef; volumes.secret` with the live related objects.
 
-## Practice and verification
+**Correct:** fix one reference or field, apply the corrected manifest, and wait for the controller to report the expected state.
 
-```sh
-kubectl describe secret NAME; kubectl get secret NAME -o jsonpath={.type}; kubectl auth can-i get secrets -n NAMESPACE
-```
+## Resource remains pending or unavailable
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+A Secret manifest in Git is readable by repository users even when its data is base64. Do not print decoded values; restrict mounts and RBAC.
 
-## Operational note
+Use the command sequence in the [commands section](../05-commands/README.md); do not delete the object until its owner and data impact are understood.
 
-Do not print Secret data into terminal logs or shell history. A workload should receive only the specific keys it needs.
+## Schema or version mismatch
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Check the API version served by the cluster and use `kubectl explain` against its schema. Custom resource definitions must be installed before their resources can be accepted.

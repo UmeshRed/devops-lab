@@ -14,7 +14,7 @@ kubectl get pods -A
 kubectl describe pod <pod-name> -n <namespace>
 kubectl logs <pod-name> -n <namespace> -c <container-name>
 kubectl logs <pod-name> -n <namespace> -c <container-name> --previous
-kubectl get events -n <namespace> --sort-by=.lastTimestamp
+kubectl get events -n <namespace> --sort-by=.metadata.creationTimestamp
 ```
 
 ## Review and wait

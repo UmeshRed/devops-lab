@@ -1,24 +1,19 @@
-# CKA Labs: Common errors
+# CKA Labs: common errors
 
-CKA-style practice builds speed with core Kubernetes administration tasks: context selection, resource inspection, manifests, networking, storage, scheduling, and troubleshooting. Use disposable clusters and verify every result.
+## The requested behavior does not appear
 
-## What to learn here
+**Likely cause:** the resource is not reconciled, a referenced object is missing, or the selected Pods do not match.
 
-For each symptom, connect the visible message to a likely cause and a confirming command. Avoid changing several variables at once because that hides the cause.
+**Check:** run `kubectl describe` on the resource, inspect its events and status, and compare `contexts; namespaces; nodes; workloads; Services; storage; RBAC; scheduling` with the live related objects.
 
-## Practice and verification
+**Correct:** fix one reference or field, apply the corrected manifest, and wait for the controller to report the expected state.
 
-```sh
-kubectl config current-context; kubectl get nodes; kubectl explain RESOURCE.spec; kubectl get events -A
-```
+## Resource remains pending or unavailable
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+A correct command sent to the wrong context or namespace can still change the wrong cluster. Verify context and scope before every mutation.
 
-## Operational note
+Use the command sequence in the [commands section](../05-commands/README.md); do not delete the object until its owner and data impact are understood.
 
-Always confirm the active context and namespace before a change. Practice recovery steps in a disposable environment, not a shared cluster.
+## Schema or version mismatch
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Check the API version served by the cluster and use `kubectl explain` against its schema. Custom resource definitions must be installed before their resources can be accepted.

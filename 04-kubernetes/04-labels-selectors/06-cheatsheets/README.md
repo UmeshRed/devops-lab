@@ -1,24 +1,21 @@
-# Labels and selectors: Cheat sheets
+# Labels and selectors: cheat sheet
 
-Use labels to classify Kubernetes objects and selectors to find the intended set. Services and controllers depend on selectors matching the right Pods, so label conventions are part of application correctness.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `metadata.labels` |
+| What drives or selects it? | ` spec.selector.matchLabels` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A Service with no endpoints commonly has a selector mismatch, a wrong namespace, or Pods that are not ready. Compare selector and Pod labels. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-kubectl get pods --show-labels; kubectl get pods -l app=api,track=stable; kubectl describe service SERVICE
+kubectl get pods --show-labels; kubectl get pods -l app=web,track=stable; kubectl get endpointslices -A
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-A selector that is too broad can route traffic to the wrong workload; a selector that is too narrow can leave a Service with no endpoints.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

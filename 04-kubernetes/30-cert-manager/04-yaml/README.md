@@ -1,24 +1,38 @@
-# cert-manager: YAML
+# Cert Manager: YAML example
 
-cert-manager automates certificate lifecycle through Issuer or ClusterIssuer resources and Certificate requests. Issuance depends on an issuer-specific challenge, identity, and reachable validation path.
+## A self-signed lab issuer and certificate; use a trusted issuer for real clients
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get issuer,clusterissuer,certificate -A; kubectl describe certificate NAME; kubectl get challenges,orders -A
+```yaml
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: lab-selfsigned
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: web-lab
+  namespace: default
+spec:
+  secretName: web-lab-tls
+  dnsNames:
+    - web.example.test
+  issuerRef:
+    name: lab-selfsigned
+    kind: ClusterIssuer
+    group: cert-manager.io
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+This requires cert-manager CRDs and controllers. A self-signed certificate is useful for a local lab but is not trusted by ordinary clients; use an approved Issuer for real TLS.
 
-## Operational note
+## Inspect and verify
 
-Certificate readiness is a chain of resources. Inspect events on the Certificate, request, Order, and Challenge, and protect issuer credentials.
+```sh
+kubectl describe certificate web-lab; kubectl get certificaterequest -n default; kubectl get secret web-lab-tls -n default
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `cert-manager.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f cert-manager.yaml` after confirming that the referenced API and dependencies exist.

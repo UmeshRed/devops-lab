@@ -1,24 +1,16 @@
-# Troubleshooting: Production operations
+# Troubleshooting: production operations
 
-Troubleshoot from the user-visible symptom toward the responsible layer: request path, Service endpoints, Pod readiness, container state, scheduling, and dependencies. Capture evidence before changing the system.
+## Readiness checklist
 
-## What to learn here
+- **Ownership:** a named team owns the object, its controller, and its external dependencies.
+- **Capacity:** requests, limits, node placement, and quotas match measured behavior.
+- **Security:** permissions and container access are limited to what this resource requires.
+- **Observability:** operators can inspect conditions, events, logs, and user-visible signals.
+- **Change safety:** rollout, rollback, and deletion impact are understood.
+- **Recovery:** state or data has a tested backup and restore path when applicable.
 
-Define rollout, monitoring, rollback, capacity, backup or recovery, and access responsibilities. Practice the runbook in a safe environment and record assumptions.
+## Topic-specific operational risk
 
-## Practice and verification
+A restart count is not a diagnosis. Previous logs, termination reason, events, probes, resource pressure, and recent rollout changes establish the cause.
 
-```sh
-kubectl get events -A --sort-by=.lastTimestamp; kubectl describe pod POD; kubectl logs POD -c CONTAINER --previous
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A restart count is a clue, not a diagnosis. Check previous-container logs, events, probes, resource pressure, and recent changes together.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Kubernetes object health alone is not proof that the application is healthy. Define a post-change check from the user or dependent system’s point of view.

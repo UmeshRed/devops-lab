@@ -1,24 +1,8 @@
-# Network Policies: Best practices
+# Network Policies: best practices
 
-NetworkPolicies express allowed Pod traffic for network plugins that enforce them. Policies are additive, namespace-scoped, and select Pods; verify the cluster CNI supports enforcement before relying on them.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl get networkpolicy -A; kubectl describe networkpolicy NAME; kubectl get pods --show-labels
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A policy object can exist without being enforced by the cluster network plugin. Test both allowed and denied flows from representative Pods.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** Policies select Pods and add allowed traffic rules. Once a direction is isolated, traffic is limited to the union of matching allow rules. Enforcement and supported behavior depend on the CNI implementation.
+- **Use the fields intentionally.** Review `podSelector; policyTypes; ingress.from; egress.to; ports` and document non-default choices.
+- **Make failure visible.** A policy object can be accepted without being enforced by the CNI. Test a permitted and denied flow from real Pods and verify DNS egress if required.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

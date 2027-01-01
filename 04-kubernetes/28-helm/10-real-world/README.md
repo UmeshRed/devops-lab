@@ -1,24 +1,18 @@
-# Helm: Real-world use
+# Helm: real-world use
 
-Helm packages Kubernetes resources as charts with values and release history. Keep defaults safe, document values, and inspect rendered manifests before installing or upgrading.
+## Scenario
 
-## What to learn here
+A successful render does not prove the cluster accepts every resource. Check CRDs, immutable fields, hooks, permissions, and the chart’s supported Kubernetes range.
 
-Describe a realistic workload, the operational constraint, and how this resource addresses it. Include a failure case and the signal an on-call engineer would inspect.
+## Operational design
 
-## Practice and verification
+Helm renders templates with values, validates API interactions through the cluster, and records release revisions. A rendered manifest is the key review artifact; chart hooks and CRDs need special attention.
 
-```sh
-helm lint ./chart; helm template RELEASE ./chart -f values.yaml; helm history RELEASE -n NAMESPACE
-```
+Before adopting this pattern, define the workload owner, failure signal, capacity expectation, and recovery action. Confirm which cluster add-on or external service implements any behavior not guaranteed by the Kubernetes API.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Review questions
 
-## Operational note
-
-A rendered manifest is the useful review artifact. Check chart dependencies, hooks, immutable fields, and rollback implications before release.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Which object is authoritative, and who changes it?
+- What happens during node, dependency, or controller failure?
+- What evidence should the on-call engineer inspect?
+- What is the cleanup, rollback, or data recovery path?

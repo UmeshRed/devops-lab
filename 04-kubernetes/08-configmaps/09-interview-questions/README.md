@@ -1,24 +1,21 @@
-# ConfigMaps: Interview questions
+# ConfigMaps: interview questions
 
-ConfigMaps hold non-confidential configuration as key-value data. Consume values as environment variables or mounted files, and roll workloads when applications must reload changed values.
+## What problem does this resource solve?
 
-## What to learn here
+Provide non-confidential application settings as keys and values or mounted files.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+A Pod can read ConfigMap values through environment variables or a volume. Environment values are fixed when the container starts; mounted files can update eventually, but the application must reload them.
 
-```sh
-kubectl create configmap app-settings --from-literal=LOG_LEVEL=info; kubectl describe configmap app-settings
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `data; binaryData; envFrom; configMapKeyRef; volumes.configMap` and use: ` kubectl get configmap -n NAMESPACE; kubectl describe configmap NAME; kubectl rollout restart deployment/NAME `
 
-## Operational note
+## What is a common failure mode?
 
-Mounted ConfigMap files update eventually, but environment variables do not change in an already-running process. Plan an explicit rollout or reload mechanism.
+A key mismatch can leave an environment variable unset or a file absent. Updating a ConfigMap does not automatically restart containers that consume environment variables.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

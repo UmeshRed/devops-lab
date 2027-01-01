@@ -1,24 +1,17 @@
-# CronJobs: Commands
+# CronJobs: commands
 
-A CronJob creates Jobs on a schedule. Its concurrency policy, missed-run handling, and history limits control overlap and cleanup, but do not provide exactly-once execution.
-
-## What to learn here
-
-Use read-only inspection first, then make a scoped change. Include namespace and resource names explicitly, and verify the result with get, describe, logs, or events.
-
-## Practice and verification
+Use read-only inspection before editing resources. Add `-n NAMESPACE` to namespaced objects; cluster-scoped resources such as Nodes and StorageClasses do not use a namespace.
 
 ```sh
-kubectl get cronjobs,jobs; kubectl describe cronjob NAME; kubectl create job --from=cronjob/NAME manual-run
+kubectl get cronjobs,jobs -n NAMESPACE; kubectl describe cronjob NAME -n NAMESPACE; kubectl create job manual-run --from=cronjob/NAME -n NAMESPACE
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Command sequence
 
-## Operational note
+1. Confirm the current context and namespace.
+2. Get the object and its related objects.
+3. Describe it to read conditions and recent events.
+4. Read container logs when the failure is inside a Pod.
+5. Make one scoped change and repeat the same inspection.
 
-Treat scheduled work as possibly delayed or repeated. Make each run safe to retry and alert on failures and unusually long active Jobs.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Avoid `-o yaml` on Secrets or other objects that may contain sensitive values.

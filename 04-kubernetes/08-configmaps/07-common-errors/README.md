@@ -1,24 +1,19 @@
-# ConfigMaps: Common errors
+# ConfigMaps: common errors
 
-ConfigMaps hold non-confidential configuration as key-value data. Consume values as environment variables or mounted files, and roll workloads when applications must reload changed values.
+## The requested behavior does not appear
 
-## What to learn here
+**Likely cause:** the resource is not reconciled, a referenced object is missing, or the selected Pods do not match.
 
-For each symptom, connect the visible message to a likely cause and a confirming command. Avoid changing several variables at once because that hides the cause.
+**Check:** run `kubectl describe` on the resource, inspect its events and status, and compare `data; binaryData; envFrom; configMapKeyRef; volumes.configMap` with the live related objects.
 
-## Practice and verification
+**Correct:** fix one reference or field, apply the corrected manifest, and wait for the controller to report the expected state.
 
-```sh
-kubectl create configmap app-settings --from-literal=LOG_LEVEL=info; kubectl describe configmap app-settings
-```
+## Resource remains pending or unavailable
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+A key mismatch can leave an environment variable unset or a file absent. Updating a ConfigMap does not automatically restart containers that consume environment variables.
 
-## Operational note
+Use the command sequence in the [commands section](../05-commands/README.md); do not delete the object until its owner and data impact are understood.
 
-Mounted ConfigMap files update eventually, but environment variables do not change in an already-running process. Plan an explicit rollout or reload mechanism.
+## Schema or version mismatch
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Check the API version served by the cluster and use `kubectl explain` against its schema. Custom resource definitions must be installed before their resources can be accepted.

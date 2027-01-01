@@ -1,24 +1,29 @@
-# Vertical Pod Autoscaler: YAML
+# Vertical Pod Autoscaler: YAML example
 
-Vertical Pod Autoscaler components recommend or apply resource request changes. Modes determine whether recommendations only appear or Pods can be updated or recreated; disruption and controller interaction matter.
+## VPA recommendation-only policy for an existing Deployment
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get vpa -A; kubectl describe vpa NAME; kubectl get pods -n NAMESPACE
+```yaml
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: web
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web
+  updatePolicy:
+    updateMode: "Off"
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+This is not a built-in Kubernetes resource. Apply it only when the VPA CRDs and controllers are installed and the API version matches that installation. `Off` requests recommendations without changing the target Pods.
 
-## Operational note
+## Inspect and verify
 
-Verify the VPA installation and update mode before use. Avoid having horizontal and vertical policies fight over the same resource signal.
+```sh
+kubectl get vpa web; kubectl describe vpa web
+```
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `vertical-pod-autoscaler.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f vertical-pod-autoscaler.yaml` after confirming that the referenced API and dependencies exist.

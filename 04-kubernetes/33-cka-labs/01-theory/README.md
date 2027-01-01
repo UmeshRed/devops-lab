@@ -1,24 +1,17 @@
-# CKA Labs: Theory
+# CKA Labs: theory
 
-CKA-style practice builds speed with core Kubernetes administration tasks: context selection, resource inspection, manifests, networking, storage, scheduling, and troubleshooting. Use disposable clusters and verify every result.
+Practice Kubernetes cluster administration tasks under time pressure in a disposable cluster.
 
-## What to learn here
+## Controller and resource model
 
-Explain the object model and reconciliation loop. Identify which controller owns the resource, what desired state it stores, and which status fields show progress or failure.
+Strong exam practice depends on accurate context selection, efficient kubectl use, manifests, node operations, networking, storage, and evidence-driven troubleshooting. Confirm current exam objectives from the certifying organization.
 
-## Practice and verification
+The important API fields are `contexts; namespaces; nodes; workloads; Services; storage; RBAC; scheduling`. Learn which component reads each field, what status it writes, and which dependent objects are created or selected.
 
-```sh
-kubectl config current-context; kubectl get nodes; kubectl explain RESOURCE.spec; kubectl get events -A
-```
+## Boundary to remember
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Kubernetes stores and reconciles API objects, while add-ons, network plugins, storage drivers, and applications implement parts of the behavior. Verify which component owns a behavior in the cluster you operate.
 
-## Operational note
+## Explain it back
 
-Always confirm the active context and namespace before a change. Practice recovery steps in a disposable environment, not a shared cluster.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Describe the desired state, the reconciler, the success signal, and one failure condition. Compare this resource with the nearest alternative and state why the lifecycle is different.

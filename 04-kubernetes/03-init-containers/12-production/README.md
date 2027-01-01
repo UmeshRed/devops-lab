@@ -1,24 +1,16 @@
-# Init containers: Production operations
+# Init containers: production operations
 
-Run ordered setup tasks to completion before application containers start. Use them for configuration rendering, permission preparation, and dependency checks that are safe to retry.
+## Readiness checklist
 
-## What to learn here
+- **Ownership:** a named team owns the object, its controller, and its external dependencies.
+- **Capacity:** requests, limits, node placement, and quotas match measured behavior.
+- **Security:** permissions and container access are limited to what this resource requires.
+- **Observability:** operators can inspect conditions, events, logs, and user-visible signals.
+- **Change safety:** rollout, rollback, and deletion impact are understood.
+- **Recovery:** state or data has a tested backup and restore path when applicable.
 
-Define rollout, monitoring, rollback, capacity, backup or recovery, and access responsibilities. Practice the runbook in a safe environment and record assumptions.
+## Topic-specific operational risk
 
-## Practice and verification
+A Pod stuck at Init often has a failing command, image pull error, or volume permission problem. Check init-container events and logs before restarting the Pod.
 
-```sh
-kubectl describe pod POD; kubectl logs POD -c INIT_CONTAINER; kubectl get pod POD -o yaml
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-An init container that waits for a dependency can delay startup indefinitely. Give it bounded retries or a deadline and make the dependency available before rollout.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Kubernetes object health alone is not proof that the application is healthy. Define a post-change check from the user or dependent system’s point of view.

@@ -1,24 +1,21 @@
-# Production Best Practices: Interview questions
+# Production Best Practices: interview questions
 
-Production readiness spans rollout safety, capacity, access control, recovery, observability, and ownership. Define what healthy service means and rehearse rollback and restore paths before incidents.
+## What problem does this resource solve?
 
-## What to learn here
+Combine availability, safe changes, security, capacity, observability, and recovery into an operational workload design.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+A reliable service needs enough replicas across meaningful failure domains, well-defined health, bounded resource use, safe rollout behavior, and tested recovery. Kubernetes objects alone do not guarantee application availability.
 
-```sh
-kubectl rollout status deployment/NAME; kubectl get pdb -A; kubectl get events -A
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `probes; topologySpreadConstraints; PDB; rollout strategy; resource requests; RBAC` and use: ` kubectl rollout status deployment/NAME -n NAMESPACE; kubectl get pdb -A; kubectl get events -A `
 
-## Operational note
+## What is a common failure mode?
 
-A PodDisruptionBudget limits some voluntary disruptions; it does not guarantee availability during failures or replace capacity planning.
+A PodDisruptionBudget covers some voluntary disruptions, not node failures or application correctness. Replicas on one failure domain still share risk.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

@@ -1,24 +1,8 @@
-# cert-manager: Best practices
+# cert-manager: best practices
 
-cert-manager automates certificate lifecycle through Issuer or ClusterIssuer resources and Certificate requests. Issuance depends on an issuer-specific challenge, identity, and reachable validation path.
-
-## What to learn here
-
-Prefer explicit ownership, least privilege, bounded retries, resource sizing, and observable rollout behavior. Tie each practice to the failure it prevents.
-
-## Practice and verification
-
-```sh
-kubectl get issuer,clusterissuer,certificate -A; kubectl describe certificate NAME; kubectl get challenges,orders -A
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Certificate readiness is a chain of resources. Inspect events on the Certificate, request, Order, and Challenge, and protect issuer credentials.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- **Make the lifecycle explicit.** cert-manager is an add-on controller. A Certificate references an Issuer or ClusterIssuer; ACME flows can create Orders and Challenges that depend on DNS or HTTP reachability.
+- **Use the fields intentionally.** Review `Issuer; ClusterIssuer; Certificate; CertificateRequest; Order; Challenge` and document non-default choices.
+- **Make failure visible.** A certificate can remain not Ready because issuer credentials, DNS propagation, HTTP routing, or challenge permissions are wrong. Follow status and events down the resource chain.
+- **Keep the blast radius small.** Scope permissions, selectors, namespaces, and resource references to the intended workload.
+- **Test recovery.** Verify how the controller behaves after a failed reconcile, Pod replacement, or dependency interruption.
+- **Avoid assumptions about add-ons.** Confirm network, storage, metrics, or custom controller behavior in the actual cluster.

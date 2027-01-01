@@ -1,24 +1,17 @@
-# ReplicaSets: Theory
+# ReplicaSets: theory
 
-A ReplicaSet maintains a desired number of matching Pods. In normal application delivery, a Deployment owns ReplicaSets and creates new ones for revisions; learn the controller directly to understand reconciliation and ownership.
+Maintain a target count of matching Pods; normally use a Deployment to manage ReplicaSet revisions.
 
-## What to learn here
+## Controller and resource model
 
-Explain the object model and reconciliation loop. Identify which controller owns the resource, what desired state it stores, and which status fields show progress or failure.
+The ReplicaSet controller compares desired replicas with selected Pods and creates or deletes Pods to close the gap. A Deployment owns ReplicaSets during rollout and rollback.
 
-## Practice and verification
+The important API fields are `spec.replicas; spec.selector; spec.template; status.readyReplicas`. Learn which component reads each field, what status it writes, and which dependent objects are created or selected.
 
-```sh
-kubectl get rs; kubectl describe rs NAME; kubectl scale rs NAME --replicas=3
-```
+## Boundary to remember
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Kubernetes stores and reconciles API objects, while add-ons, network plugins, storage drivers, and applications implement parts of the behavior. Verify which component owns a behavior in the cluster you operate.
 
-## Operational note
+## Explain it back
 
-Do not edit a Deployment-managed ReplicaSet to make a lasting change. The parent Deployment can reconcile it back to its Pod template.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Describe the desired state, the reconciler, the success signal, and one failure condition. Compare this resource with the nearest alternative and state why the lifecycle is different.

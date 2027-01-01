@@ -1,24 +1,21 @@
-# Kustomize: Cheat sheets
+# Kustomize: cheat sheet
 
-Kustomize composes Kubernetes YAML through bases, overlays, patches, generators, and transformations without a template language. Use overlays to express environment differences explicitly.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `kustomization.yaml` |
+| What drives or selects it? | ` resources` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A patch may alter selectors, container lists, or namespaces unexpectedly. Inspect rendered output and diff the target before applying. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-kubectl kustomize ./overlays/dev; kubectl diff -k ./overlays/prod; kubectl apply -k ./overlays/dev
+kubectl kustomize ./overlays/dev; kubectl diff -k ./overlays/dev
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-Review the fully rendered output. Overlays can accidentally replace lists or selectors in ways that change workload behavior.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

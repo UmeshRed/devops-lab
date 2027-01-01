@@ -1,24 +1,17 @@
-# Observability: Theory
+# Observability: theory
 
-Observability combines metrics, logs, and traces with useful labels and service context. Kubernetes health probes affect traffic and restarts; they are not substitutes for application telemetry or alerts.
+Use metrics, logs, traces, events, and health signals to understand workload behavior.
 
-## What to learn here
+## Controller and resource model
 
-Explain the object model and reconciliation loop. Identify which controller owns the resource, what desired state it stores, and which status fields show progress or failure.
+Kubernetes exposes object status and events, but application telemetry requires instrumentation and a collection pipeline. Probes control readiness or restart behavior; they are not service-level monitoring.
 
-## Practice and verification
+The important API fields are `conditions; events; metrics; logs; traces; startupProbe; readinessProbe; livenessProbe`. Learn which component reads each field, what status it writes, and which dependent objects are created or selected.
 
-```sh
-kubectl get pods -A; kubectl logs POD -c CONTAINER --since=10m; kubectl describe pod POD
-```
+## Boundary to remember
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Kubernetes stores and reconciles API objects, while add-ons, network plugins, storage drivers, and applications implement parts of the behavior. Verify which component owns a behavior in the cluster you operate.
 
-## Operational note
+## Explain it back
 
-Keep high-cardinality identifiers out of metric labels. Correlate a symptom with workload revision, node events, and application telemetry.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Describe the desired state, the reconciler, the success signal, and one failure condition. Compare this resource with the nearest alternative and state why the lifecycle is different.

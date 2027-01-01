@@ -1,24 +1,21 @@
-# Vertical Pod Autoscaler: Interview questions
+# Vertical Pod Autoscaler: interview questions
 
-Vertical Pod Autoscaler components recommend or apply resource request changes. Modes determine whether recommendations only appear or Pods can be updated or recreated; disruption and controller interaction matter.
+## What problem does this resource solve?
 
-## What to learn here
+Recommend or adjust container resource requests using observed usage; VPA is an add-on, not a built-in controller.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+VPA needs its recommender and admission/update components installed. Modes determine whether it only recommends or changes requests, sometimes by recreating Pods. Compatibility with HPA and workload disruption must be evaluated.
 
-```sh
-kubectl get vpa -A; kubectl describe vpa NAME; kubectl get pods -n NAMESPACE
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `targetRef; updatePolicy.updateMode; resourcePolicy; status.recommendation` and use: ` kubectl get vpa -A; kubectl describe vpa NAME -n NAMESPACE; kubectl get pods -n NAMESPACE `
 
-## Operational note
+## What is a common failure mode?
 
-Verify the VPA installation and update mode before use. Avoid having horizontal and vertical policies fight over the same resource signal.
+A missing VPA CRD or controller means no recommendation is produced. Check installation and conditions before changing workload requests.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

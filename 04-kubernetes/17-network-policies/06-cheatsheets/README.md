@@ -1,24 +1,21 @@
-# Network Policies: Cheat sheets
+# Network Policies: cheat sheet
 
-NetworkPolicies express allowed Pod traffic for network plugins that enforce them. Policies are additive, namespace-scoped, and select Pods; verify the cluster CNI supports enforcement before relying on them.
+| Question | Inspect |
+| --- | --- |
+| What object is declared? | `podSelector` |
+| What drives or selects it? | ` policyTypes` |
+| What reports progress? | `status`, conditions, and events |
+| What is the first failure clue? | A policy object can be accepted without being enforced by the CNI. Test a permitted and denied flow from real Pods and verify DNS egress if required. |
 
-## What to learn here
-
-Group commands by lifecycle: inspect, create or change, verify, and recover. Keep a note beside commands that can restart workloads, alter access, or delete data.
-
-## Practice and verification
+## Commands
 
 ```sh
-kubectl get networkpolicy -A; kubectl describe networkpolicy NAME; kubectl get pods --show-labels
+kubectl get networkpolicy -A; kubectl describe networkpolicy NAME -n NAMESPACE; kubectl get pods --show-labels -n NAMESPACE
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Safe reminders
 
-## Operational note
-
-A policy object can exist without being enforced by the cluster network plugin. Test both allowed and denied flows from representative Pods.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+- Confirm context and namespace before a mutation.
+- Compare selectors and references exactly, including namespace.
+- Read events before changing the workload.
+- Know whether cleanup removes data or affects other workloads.

@@ -1,24 +1,15 @@
-# Secrets: Examples
+# Secrets: examples
 
-Secrets carry sensitive values to workloads. Base64 encoding in a manifest is not encryption; restrict RBAC, enable encryption at rest, avoid committing real values, and prefer an external secret provider when available.
+## Example: A Secret manifest in Git is readable by repository users even when its data is base64. Do not print decoded values; restrict mounts and RBAC.
 
-## What to learn here
+Secret data is base64-encoded by the API representation; encoding is not confidentiality. Access depends on RBAC, etcd encryption configuration, node and process security, and which containers receive the value.
 
-Build a minimal example first, then change one field and predict the result before applying it. Keep names and labels consistent so ownership and selection are easy to inspect.
+A useful example must make the relationship between configuration and observable behavior explicit. Inspect these fields first: `type; data; stringData; secretKeyRef; volumes.secret`. The example should make one change at a time so the effect is attributable.
 
-## Practice and verification
+## Change one input
 
-```sh
-kubectl describe secret NAME; kubectl get secret NAME -o jsonpath={.type}; kubectl auth can-i get secrets -n NAMESPACE
-```
+Start with the chapter’s baseline manifest. Change one field related to `type`, predict the result, apply in a disposable namespace, and verify the status and dependent resources.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## What this example does not prove
 
-## Operational note
-
-Do not print Secret data into terminal logs or shell history. A workload should receive only the specific keys it needs.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+A successful local exercise does not establish production availability, security, or backup behavior. Those depend on cluster add-ons and workload design.

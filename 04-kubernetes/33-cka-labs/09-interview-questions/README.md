@@ -1,24 +1,21 @@
-# CKA Labs: Interview questions
+# CKA Labs: interview questions
 
-CKA-style practice builds speed with core Kubernetes administration tasks: context selection, resource inspection, manifests, networking, storage, scheduling, and troubleshooting. Use disposable clusters and verify every result.
+## What problem does this resource solve?
 
-## What to learn here
+Practice Kubernetes cluster administration tasks under time pressure in a disposable cluster.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+Strong exam practice depends on accurate context selection, efficient kubectl use, manifests, node operations, networking, storage, and evidence-driven troubleshooting. Confirm current exam objectives from the certifying organization.
 
-```sh
-kubectl config current-context; kubectl get nodes; kubectl explain RESOURCE.spec; kubectl get events -A
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `contexts; namespaces; nodes; workloads; Services; storage; RBAC; scheduling` and use: ` kubectl config current-context; kubectl get nodes; kubectl explain RESOURCE.spec; kubectl get events -A `
 
-## Operational note
+## What is a common failure mode?
 
-Always confirm the active context and namespace before a change. Practice recovery steps in a disposable environment, not a shared cluster.
+A correct command sent to the wrong context or namespace can still change the wrong cluster. Verify context and scope before every mutation.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

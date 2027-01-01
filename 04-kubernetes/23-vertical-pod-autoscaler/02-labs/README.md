@@ -1,24 +1,13 @@
-# Vertical Pod Autoscaler: Labs
+# Vertical Pod Autoscaler: lab
 
-Vertical Pod Autoscaler components recommend or apply resource request changes. Modes determine whether recommendations only appear or Pods can be updated or recreated; disruption and controller interaction matter.
+This lab requires the VPA CRDs and controllers to be installed in a disposable cluster. VPA is an add-on; do not apply the example if `kubectl api-resources` does not list `verticalpodautoscalers`.
 
-## What to learn here
+## Recommendation-only exercise
 
-Use a disposable namespace and record the starting state. Apply one small change, observe status and events, then clean up only the resources created by the exercise.
+1. Confirm context and inspect a test Deployment with resource requests.
+2. Create a VPA targeting that Deployment with `updateMode: Off`.
+3. Wait for VPA status to contain a recommendation and inspect lower, target, and upper values.
+4. Compare those values with observed usage and current requests.
+5. Delete the VPA object and confirm the Deployment was not changed.
 
-## Practice and verification
-
-```sh
-kubectl get vpa -A; kubectl describe vpa NAME; kubectl get pods -n NAMESPACE
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Verify the VPA installation and update mode before use. Avoid having horizontal and vertical policies fight over the same resource signal.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Use the installed VPA version’s API documentation. Recommendation timing depends on the metrics history available to the recommender.

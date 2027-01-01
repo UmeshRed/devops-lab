@@ -1,71 +1,36 @@
 # RBAC
 
-Role-based access control grants permissions through Roles or ClusterRoles bound to users, groups, or service accounts. Begin with the narrowest resource and verbs needed by a workload.
+Grant Kubernetes API permissions to users, groups, and service accounts with least privilege.
 
-## Learning goals
+## Mental model
 
-- Explain the resource lifecycle and how Kubernetes reports its state.
-- Write and review a minimal manifest for the common use case.
-- Diagnose a failure using status, events, and related resources.
-- Identify the security, reliability, or operational trade-off before using it in production.
+A Role grants verbs on resources inside one namespace. A ClusterRole can describe cluster-scoped or reusable permissions. Bindings attach those permissions to subjects; a ClusterRoleBinding is cluster-wide.
 
-## How it works
+The fields to recognize are `rules.apiGroups; resources; verbs; RoleBinding.subjects; roleRef`. The resource’s desired state is stored in the API; status and events show what the responsible controller has observed. Some behavior also depends on a provider, add-on, or application.
 
-Kubernetes accepts the desired configuration through the API server. A controller or other component observes that configuration, performs work, and updates status. The controller may retry when dependencies are unavailable, so the application and its operations should account for delayed or repeated actions.
-
-The central fields to recognize are `Role; ClusterRole; RoleBinding; ClusterRoleBinding`. Start with these fields, then inspect the API reference for optional settings supported by the cluster version.
-
-## First investigation
+## First checks
 
 ```sh
-kubectl auth can-i VERB RESOURCE --as=USER -n NAMESPACE; kubectl get role,rolebinding -A; kubectl describe rolebinding NAME
+kubectl auth can-i list pods --as=system:serviceaccount:TEAM:reader -n TEAM; kubectl get roles,rolebindings -n NAMESPACE
 ```
 
-Record the namespace, current object status, recent events, and any dependent resources before changing anything.
+Start with the object, its status, recent events, and its dependencies. Do not infer success from object creation alone.
 
-## Minimal workflow
+## Failure to understand
 
-1. Choose a disposable namespace and verify the active context.
-2. Apply a small manifest with explicit names, labels, and resource references.
-3. Wait for the controller to reconcile and inspect status and events.
-4. Test the intended behavior from the workload or client that depends on it.
-5. Change one field, observe the difference, and clean up the lab resources.
+Granting list or watch on Secrets exposes their contents. Broad wildcards and ClusterRoleBindings often exceed the workload’s needs.
 
-## Failure cases to practice
+## Practice exercise
 
-A namespace RoleBinding can bind a ClusterRole while limiting its grant to that namespace. Avoid broad cluster-admin grants for application identities.
+In a disposable namespace or cluster, apply the smallest example from the [YAML section](04-yaml/README.md), observe the result, change one relevant field, and verify the new status. Check the [lab guide](02-labs/README.md) for the safe scope and cleanup boundary.
 
-Also test an invalid reference or selector in a disposable environment. Find the error in the object status or event stream, fix the input, and confirm that reconciliation recovers.
+## Operational boundary
 
-## Review checklist
+A Role grants verbs on resources inside one namespace. A ClusterRole can describe cluster-scoped or reusable permissions. Bindings attach those permissions to subjects; a ClusterRoleBinding is cluster-wide.
 
-- Is the target namespace and context correct?
-- Are labels, selectors, names, and references consistent?
-- Does the workload have the permissions and resources it needs?
-- Can the operation be retried safely?
-- What status, metric, event, or log proves it is healthy?
-- What is the rollback or data recovery path?
+For core APIs, confirm the fields served by the target cluster. For add-ons, storage drivers, CNIs, and cloud integrations, verify behavior against the implementation and version actually installed.
 
-## Further reading
+## References
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
+- [RBAC](14-references/README.md)
 - [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
-
-## Numbered learning sections
-
-| Section |
-| --- |
-| [Theory](01-theory/README.md) |
-| [Labs](02-labs/README.md) |
-| [Examples](03-examples/README.md) |
-| [YAML](04-yaml/README.md) |
-| [Commands](05-commands/README.md) |
-| [Cheat sheets](06-cheatsheets/README.md) |
-| [Common errors](07-common-errors/README.md) |
-| [Troubleshooting](08-troubleshooting/README.md) |
-| [Interview questions](09-interview-questions/README.md) |
-| [Real-world](10-real-world/README.md) |
-| [Best practices](11-best-practices/README.md) |
-| [Production](12-production/README.md) |
-| [Diagrams](13-diagrams/README.md) |
-| [References](14-references/README.md) |

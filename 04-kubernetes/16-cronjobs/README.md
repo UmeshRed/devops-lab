@@ -1,71 +1,36 @@
 # CronJobs
 
-A CronJob creates Jobs on a schedule. Its concurrency policy, missed-run handling, and history limits control overlap and cleanup, but do not provide exactly-once execution.
+Create Jobs on a schedule and define how missed or overlapping runs behave.
 
-## Learning goals
+## Mental model
 
-- Explain the resource lifecycle and how Kubernetes reports its state.
-- Write and review a minimal manifest for the common use case.
-- Diagnose a failure using status, events, and related resources.
-- Identify the security, reliability, or operational trade-off before using it in production.
+CronJob scheduling is approximate and can produce duplicate or missed runs. `concurrencyPolicy` governs only Jobs from the same CronJob. Set `timeZone` explicitly when wall-clock interpretation matters.
 
-## How it works
+The fields to recognize are `schedule; timeZone; concurrencyPolicy; startingDeadlineSeconds; successfulJobsHistoryLimit`. The resource’s desired state is stored in the API; status and events show what the responsible controller has observed. Some behavior also depends on a provider, add-on, or application.
 
-Kubernetes accepts the desired configuration through the API server. A controller or other component observes that configuration, performs work, and updates status. The controller may retry when dependencies are unavailable, so the application and its operations should account for delayed or repeated actions.
-
-The central fields to recognize are `schedule; timeZone; concurrencyPolicy; startingDeadlineSeconds`. Start with these fields, then inspect the API reference for optional settings supported by the cluster version.
-
-## First investigation
+## First checks
 
 ```sh
-kubectl get cronjobs,jobs; kubectl describe cronjob NAME; kubectl create job --from=cronjob/NAME manual-run
+kubectl get cronjobs,jobs -n NAMESPACE; kubectl describe cronjob NAME -n NAMESPACE; kubectl create job manual-run --from=cronjob/NAME -n NAMESPACE
 ```
 
-Record the namespace, current object status, recent events, and any dependent resources before changing anything.
+Start with the object, its status, recent events, and its dependencies. Do not infer success from object creation alone.
 
-## Minimal workflow
+## Failure to understand
 
-1. Choose a disposable namespace and verify the active context.
-2. Apply a small manifest with explicit names, labels, and resource references.
-3. Wait for the controller to reconcile and inspect status and events.
-4. Test the intended behavior from the workload or client that depends on it.
-5. Change one field, observe the difference, and clean up the lab resources.
+A schedule is not an exactly-once guarantee. Long jobs with Allow can overlap; Forbid skips a run while the previous one is active. Make the job idempotent.
 
-## Failure cases to practice
+## Practice exercise
 
-Treat scheduled work as possibly delayed or repeated. Make each run safe to retry and alert on failures and unusually long active Jobs.
+In a disposable namespace or cluster, apply the smallest example from the [YAML section](04-yaml/README.md), observe the result, change one relevant field, and verify the new status. Check the [lab guide](02-labs/README.md) for the safe scope and cleanup boundary.
 
-Also test an invalid reference or selector in a disposable environment. Find the error in the object status or event stream, fix the input, and confirm that reconciliation recovers.
+## Operational boundary
 
-## Review checklist
+CronJob scheduling is approximate and can produce duplicate or missed runs. `concurrencyPolicy` governs only Jobs from the same CronJob. Set `timeZone` explicitly when wall-clock interpretation matters.
 
-- Is the target namespace and context correct?
-- Are labels, selectors, names, and references consistent?
-- Does the workload have the permissions and resources it needs?
-- Can the operation be retried safely?
-- What status, metric, event, or log proves it is healthy?
-- What is the rollback or data recovery path?
+For core APIs, confirm the fields served by the target cluster. For add-ons, storage drivers, CNIs, and cloud integrations, verify behavior against the implementation and version actually installed.
 
-## Further reading
+## References
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
+- [CronJobs](14-references/README.md)
 - [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
-
-## Numbered learning sections
-
-| Section |
-| --- |
-| [Theory](01-theory/README.md) |
-| [Labs](02-labs/README.md) |
-| [Examples](03-examples/README.md) |
-| [YAML](04-yaml/README.md) |
-| [Commands](05-commands/README.md) |
-| [Cheat sheets](06-cheatsheets/README.md) |
-| [Common errors](07-common-errors/README.md) |
-| [Troubleshooting](08-troubleshooting/README.md) |
-| [Interview questions](09-interview-questions/README.md) |
-| [Real-world](10-real-world/README.md) |
-| [Best practices](11-best-practices/README.md) |
-| [Production](12-production/README.md) |
-| [Diagrams](13-diagrams/README.md) |
-| [References](14-references/README.md) |

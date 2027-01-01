@@ -1,24 +1,17 @@
-# DaemonSets: Diagrams
+# DaemonSets: diagrams
 
-A DaemonSet ensures a Pod runs on each eligible node, or on a selected subset. Common uses include node-level logging, monitoring, networking, and storage agents.
+## Resource and reconciliation path
 
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-kubectl get daemonset -A; kubectl describe daemonset NAME -n NAMESPACE; kubectl get pods -o wide
+```mermaid
+flowchart LR
+  User[Operator or GitOps] --> API[API server: apps/v1]
+  API --> Desired[Desired DaemonSets object]
+  Desired --> Controller[Relevant controller or add-on]
+  Controller --> Runtime[Pods, storage, or network behavior]
+  Runtime --> Status[Status and events]
+  Status --> User
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Reading the diagram
 
-## Operational note
-
-Tolerations and node selectors determine where an agent lands. Review privileged access and host mounts carefully because node agents often have broad impact.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+The API object is the request. The responsible controller or add-on performs work, and status plus events provide evidence. The runtime result can still depend on the scheduler, node, network plugin, storage driver, or application.

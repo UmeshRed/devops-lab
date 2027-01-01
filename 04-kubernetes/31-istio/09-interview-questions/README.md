@@ -1,24 +1,21 @@
-# Istio: Interview questions
+# Istio: interview questions
 
-Istio adds service networking features through control-plane configuration and data-plane proxies or ambient components. Traffic policy, identity, telemetry, and gateways must match the installed Istio mode and version.
+## What problem does this resource solve?
 
-## What to learn here
+Configure service networking, identity, traffic policy, and telemetry with the installed Istio data plane and control plane.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+Istio behavior depends on deployment mode and release. Sidecar and ambient modes have different data paths. Istio custom resources are reconciled by Istio components and must match installed CRDs.
 
-```sh
-istioctl analyze -A; istioctl proxy-status; kubectl get gateways,virtualservices -A
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `Gateway; VirtualService; DestinationRule; PeerAuthentication; AuthorizationPolicy` and use: ` istioctl version; istioctl analyze -A; istioctl proxy-status; kubectl get gateways,virtualservices -A `
 
-## Operational note
+## What is a common failure mode?
 
-Istio APIs and behavior vary by release and deployment mode. Check the installed version and analyze configuration before applying examples.
+A valid custom resource may still target the wrong host, subset, gateway, or namespace. Check analysis output and proxy config against the installed version and mode.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

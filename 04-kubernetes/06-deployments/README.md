@@ -235,7 +235,7 @@ This removes the Deployment and the ReplicaSets and Pods it manages. If you scal
 | `kubectl rollout undo deployment/web` | Returns to the previous revision. |
 | `kubectl scale deployment/web --replicas=4` | Changes the desired replica count immediately. |
 | `kubectl logs deployment/web` | Reads logs from a Pod selected by the Deployment. |
-| `kubectl get events --sort-by=.lastTimestamp` | Shows recent cluster events, often useful when progress stalls. |
+| `kubectl get events --sort-by=.metadata.creationTimestamp` | Shows recent cluster events, often useful when progress stalls. |
 
 ## Common errors and troubleshooting
 

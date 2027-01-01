@@ -67,7 +67,7 @@ spec:
         - name: web-content
           mountPath: /usr/share/nginx/html
     - name: writer
-      image: busybox:1.36.1
+      image: busybox:1.38.0
       command: ["sh", "-c", "while true; do date > /work/index.html; sleep 5; done"]
       volumeMounts:
         - name: web-content

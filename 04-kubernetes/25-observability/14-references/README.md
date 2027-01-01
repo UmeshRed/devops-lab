@@ -1,24 +1,14 @@
-# Observability: References
+# Observability: references
 
-Observability combines metrics, logs, and traces with useful labels and service context. Kubernetes health probes affect traffic and restarts; they are not substitutes for application telemetry or alerts.
+## Official documentation
 
-## What to learn here
-
-Use official Kubernetes or project documentation for API behavior and version-specific fields. Record the relevant concepts and verify examples against the cluster version in use.
-
-## Practice and verification
-
-```sh
-kubectl get pods -A; kubectl logs POD -c CONTAINER --since=10m; kubectl describe pod POD
-```
-
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Keep high-cardinality identifiers out of metric labels. Correlate a symptom with workload revision, node events, and application telemetry.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
+- [Kubernetes documentation for Observability](https://kubernetes.io/docs/concepts/cluster-administration/observability/)
 - [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+
+## Version and implementation checks
+
+The Kubernetes API server version, enabled APIs, and installed add-ons determine what a cluster accepts. Check `kubectl version`, `kubectl api-resources`, and the installed CRD or controller documentation before using version-sensitive fields. Provider, CNI, CSI, Helm, cert-manager, and service-mesh behavior may not be part of the Kubernetes core API.
+
+## Reference hygiene
+
+Use the official resource documentation for semantics, and the installed implementation’s docs for provider-specific parameters. Avoid copying old blog manifests when the API schema has changed.

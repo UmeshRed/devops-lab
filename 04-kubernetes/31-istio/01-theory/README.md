@@ -1,24 +1,17 @@
-# Istio: Theory
+# Istio: theory
 
-Istio adds service networking features through control-plane configuration and data-plane proxies or ambient components. Traffic policy, identity, telemetry, and gateways must match the installed Istio mode and version.
+Configure service networking, identity, traffic policy, and telemetry with the installed Istio data plane and control plane.
 
-## What to learn here
+## Controller and resource model
 
-Explain the object model and reconciliation loop. Identify which controller owns the resource, what desired state it stores, and which status fields show progress or failure.
+Istio behavior depends on deployment mode and release. Sidecar and ambient modes have different data paths. Istio custom resources are reconciled by Istio components and must match installed CRDs.
 
-## Practice and verification
+The important API fields are `Gateway; VirtualService; DestinationRule; PeerAuthentication; AuthorizationPolicy`. Learn which component reads each field, what status it writes, and which dependent objects are created or selected.
 
-```sh
-istioctl analyze -A; istioctl proxy-status; kubectl get gateways,virtualservices -A
-```
+## Boundary to remember
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Kubernetes stores and reconciles API objects, while add-ons, network plugins, storage drivers, and applications implement parts of the behavior. Verify which component owns a behavior in the cluster you operate.
 
-## Operational note
+## Explain it back
 
-Istio APIs and behavior vary by release and deployment mode. Check the installed version and analyze configuration before applying examples.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Describe the desired state, the reconciler, the success signal, and one failure condition. Compare this resource with the nearest alternative and state why the lifecycle is different.

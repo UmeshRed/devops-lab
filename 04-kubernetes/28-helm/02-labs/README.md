@@ -1,24 +1,19 @@
-# Helm: Labs
+# Helm: local chart lab
 
-Helm packages Kubernetes resources as charts with values and release history. Keep defaults safe, document values, and inspect rendered manifests before installing or upgrading.
+This lab renders a chart locally and does not install resources into a cluster. Use Helm from a disposable working directory.
 
-## What to learn here
+## Exercise
 
-Use a disposable namespace and record the starting state. Apply one small change, observe status and events, then clean up only the resources created by the exercise.
+1. Create a chart skeleton with `helm create web-lab`.
+2. Run `helm lint ./web-lab` and fix reported chart problems.
+3. Render the defaults with `helm template web-lab ./web-lab --namespace learning`.
+4. Render an override such as `--set replicaCount=2` and compare the resulting Deployment.
+5. Inspect image, labels, selectors, ports, probes, and resource settings in the rendered YAML.
 
-## Practice and verification
+## Optional cluster exercise
 
-```sh
-helm lint ./chart; helm template RELEASE ./chart -f values.yaml; helm history RELEASE -n NAMESPACE
-```
+Only in a disposable namespace, inspect `helm install --dry-run=server --debug web-lab ./web-lab -n learning --create-namespace`. Review output for sensitive values before sharing or logging it. Do not perform a real install unless the cluster and namespace are yours to change.
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Cleanup
 
-## Operational note
-
-A rendered manifest is the useful review artifact. Check chart dependencies, hooks, immutable fields, and rollback implications before release.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+The local render creates no Kubernetes resources. If you performed the optional install, remove only that named release and namespace after confirming no other work is present.

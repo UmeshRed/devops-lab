@@ -1,24 +1,21 @@
-# Secrets: Interview questions
+# Secrets: interview questions
 
-Secrets carry sensitive values to workloads. Base64 encoding in a manifest is not encryption; restrict RBAC, enable encryption at rest, avoid committing real values, and prefer an external secret provider when available.
+## What problem does this resource solve?
 
-## What to learn here
+Provide sensitive values to workloads with scoped access and protected storage.
 
-Answer with the resource relationship, controller behavior, operational trade-off, and one diagnostic command. Explain what changes under failure or rollout.
+## How does Kubernetes implement the desired state?
 
-## Practice and verification
+Secret data is base64-encoded by the API representation; encoding is not confidentiality. Access depends on RBAC, etcd encryption configuration, node and process security, and which containers receive the value.
 
-```sh
-kubectl describe secret NAME; kubectl get secret NAME -o jsonpath={.type}; kubectl auth can-i get secrets -n NAMESPACE
-```
+## Which fields and commands would you inspect first?
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Start with `type; data; stringData; secretKeyRef; volumes.secret` and use: ` kubectl describe secret NAME -n NAMESPACE; kubectl auth can-i get secrets -n NAMESPACE; kubectl get events -n NAMESPACE `
 
-## Operational note
+## What is a common failure mode?
 
-Do not print Secret data into terminal logs or shell history. A workload should receive only the specific keys it needs.
+A Secret manifest in Git is readable by repository users even when its data is base64. Do not print decoded values; restrict mounts and RBAC.
 
-## References
+## Trade-off prompt
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+When would you choose a different resource or platform component? Explain how the alternative changes identity, lifecycle, security, or operational ownership.

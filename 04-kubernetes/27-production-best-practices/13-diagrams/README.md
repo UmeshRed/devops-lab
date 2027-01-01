@@ -1,24 +1,17 @@
-# Production Best Practices: Diagrams
+# Production Best Practices: diagrams
 
-Production readiness spans rollout safety, capacity, access control, recovery, observability, and ownership. Define what healthy service means and rehearse rollback and restore paths before incidents.
+## Resource and reconciliation path
 
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-kubectl rollout status deployment/NAME; kubectl get pdb -A; kubectl get events -A
+```mermaid
+flowchart LR
+  User[Operator or GitOps] --> API[API server: multiple stable APIs]
+  API --> Desired[Desired Production Best Practices object]
+  Desired --> Controller[Relevant controller or add-on]
+  Controller --> Runtime[Pods, storage, or network behavior]
+  Runtime --> Status[Status and events]
+  Status --> User
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Reading the diagram
 
-## Operational note
-
-A PodDisruptionBudget limits some voluntary disruptions; it does not guarantee availability during failures or replace capacity planning.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+The API object is the request. The responsible controller or add-on performs work, and status plus events provide evidence. The runtime result can still depend on the scheduler, node, network plugin, storage driver, or application.

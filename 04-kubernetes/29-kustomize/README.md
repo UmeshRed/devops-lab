@@ -1,71 +1,36 @@
 # Kustomize
 
-Kustomize composes Kubernetes YAML through bases, overlays, patches, generators, and transformations without a template language. Use overlays to express environment differences explicitly.
+Compose plain Kubernetes manifests with bases, overlays, patches, generators, and transformations.
 
-## Learning goals
+## Mental model
 
-- Explain the resource lifecycle and how Kubernetes reports its state.
-- Write and review a minimal manifest for the common use case.
-- Diagnose a failure using status, events, and related resources.
-- Identify the security, reliability, or operational trade-off before using it in production.
+The final rendered YAML is the review artifact. A patch can replace list items or change selectors, so compare the complete output with the intended environment.
 
-## How it works
+The fields to recognize are `kustomization.yaml; resources; patches; configMapGenerator; images; namespace`. Kustomize builds manifests locally from bases and overlays. The API server only sees rendered resources after they are applied; review that output rather than treating the source overlay as the final object.
 
-Kubernetes accepts the desired configuration through the API server. A controller or other component observes that configuration, performs work, and updates status. The controller may retry when dependencies are unavailable, so the application and its operations should account for delayed or repeated actions.
-
-The central fields to recognize are `kustomization.yaml; resources; patches; components`. Start with these fields, then inspect the API reference for optional settings supported by the cluster version.
-
-## First investigation
+## First checks
 
 ```sh
-kubectl kustomize ./overlays/dev; kubectl diff -k ./overlays/prod; kubectl apply -k ./overlays/dev
+kubectl kustomize ./overlays/dev; kubectl diff -k ./overlays/dev
 ```
 
-Record the namespace, current object status, recent events, and any dependent resources before changing anything.
+Start with the object, its status, recent events, and its dependencies. Do not infer success from object creation alone.
 
-## Minimal workflow
+## Failure to understand
 
-1. Choose a disposable namespace and verify the active context.
-2. Apply a small manifest with explicit names, labels, and resource references.
-3. Wait for the controller to reconcile and inspect status and events.
-4. Test the intended behavior from the workload or client that depends on it.
-5. Change one field, observe the difference, and clean up the lab resources.
+A patch may alter selectors, container lists, or namespaces unexpectedly. Inspect rendered output and diff the target before applying.
 
-## Failure cases to practice
+## Practice exercise
 
-Review the fully rendered output. Overlays can accidentally replace lists or selectors in ways that change workload behavior.
+Use the [local render lab](02-labs/README.md) to build a base and overlay, then inspect the rendered manifest and `kubectl diff`. No cluster mutation is needed for this exercise.
 
-Also test an invalid reference or selector in a disposable environment. Find the error in the object status or event stream, fix the input, and confirm that reconciliation recovers.
+## Operational boundary
 
-## Review checklist
+The final rendered YAML is the review artifact. A patch can replace list items or change selectors, so compare the complete output with the intended environment.
 
-- Is the target namespace and context correct?
-- Are labels, selectors, names, and references consistent?
-- Does the workload have the permissions and resources it needs?
-- Can the operation be retried safely?
-- What status, metric, event, or log proves it is healthy?
-- What is the rollback or data recovery path?
+For core APIs, confirm the fields served by the target cluster. For add-ons, storage drivers, CNIs, and cloud integrations, verify behavior against the implementation and version actually installed.
 
-## Further reading
+## References
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
+- [Kustomize](14-references/README.md)
 - [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
-
-## Numbered learning sections
-
-| Section |
-| --- |
-| [Theory](01-theory/README.md) |
-| [Labs](02-labs/README.md) |
-| [Examples](03-examples/README.md) |
-| [YAML](04-yaml/README.md) |
-| [Commands](05-commands/README.md) |
-| [Cheat sheets](06-cheatsheets/README.md) |
-| [Common errors](07-common-errors/README.md) |
-| [Troubleshooting](08-troubleshooting/README.md) |
-| [Interview questions](09-interview-questions/README.md) |
-| [Real-world](10-real-world/README.md) |
-| [Best practices](11-best-practices/README.md) |
-| [Production](12-production/README.md) |
-| [Diagrams](13-diagrams/README.md) |
-| [References](14-references/README.md) |

@@ -1,24 +1,13 @@
-# cert-manager: Diagrams
+# cert-manager: diagram
 
-cert-manager automates certificate lifecycle through Issuer or ClusterIssuer resources and Certificate requests. Issuance depends on an issuer-specific challenge, identity, and reachable validation path.
-
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-kubectl get issuer,clusterissuer,certificate -A; kubectl describe certificate NAME; kubectl get challenges,orders -A
+```mermaid
+flowchart LR
+  Certificate[Certificate request] --> Controller[cert-manager controller]
+  Controller --> Issuer[Issuer or ClusterIssuer]
+  Issuer --> Challenge[Issuer-specific validation]
+  Challenge --> Secret[Certificate Secret]
+  Secret --> Workload[Ingress or application Pod]
+  Controller --> Status[Conditions and events]
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Certificate readiness is a chain of resources. Inspect events on the Certificate, request, Order, and Challenge, and protect issuer credentials.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Follow the Certificate, CertificateRequest, and issuer-specific resources when issuance stalls. A ready Secret does not prove clients trust the chain or reach the intended endpoint.

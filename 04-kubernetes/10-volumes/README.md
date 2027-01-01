@@ -38,13 +38,13 @@ metadata:
 spec:
   containers:
     - name: writer
-      image: busybox:1.36.1
+      image: busybox:1.38.0
       command: ["sh", "-c", "echo shared-data > /work/message.txt; sleep 3600"]
       volumeMounts:
         - name: scratch
           mountPath: /work
     - name: reader
-      image: busybox:1.36.1
+      image: busybox:1.38.0
       command: ["sh", "-c", "sleep 3600"]
       volumeMounts:
         - name: scratch

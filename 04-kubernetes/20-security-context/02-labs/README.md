@@ -1,24 +1,22 @@
-# Security Context: Labs
+# Security Context: lab
 
-Security contexts configure user and group identity, Linux capabilities, privilege escalation, seccomp, and filesystem behavior for a Pod or container. Align settings with the image and mounted storage.
+This exercise is scoped to a disposable namespace. Check `kubectl config current-context` first and use a namespace where you can safely create and delete the listed objects.
 
-## What to learn here
+## Exercise
 
-Use a disposable namespace and record the starting state. Apply one small change, observe status and events, then clean up only the resources created by the exercise.
-
-## Practice and verification
+1. Create or select a namespace named `k8s-security-context`.
+2. Apply the smallest manifest in the chapter’s [YAML section](../04-yaml/README.md), adjusting names to that namespace.
+3. Run the inspection commands below and record the resource status, events, and related objects.
+4. Change one relevant field, predict the effect, then compare the observed result.
 
 ```sh
-kubectl get pod POD -o yaml; kubectl describe pod POD; kubectl exec POD -- id
+kubectl get pod POD -o yaml; kubectl exec POD -c CONTAINER -- id; kubectl describe pod POD
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Expected evidence
 
-## Operational note
+The target object should show a status that matches the requested behavior. For this topic, pay particular attention to: runAsNonRoot; runAsUser; runAsGroup; fsGroup; allowPrivilegeEscalation; capabilities; seccompProfile. If the result differs, use the [troubleshooting section](../08-troubleshooting/README.md) before making another change.
 
-A stricter context can expose image assumptions such as writing to a root-owned directory. Fix image ownership and writable paths instead of granting broad privilege.
+## Cleanup
 
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Delete only the resources created for this exercise with `kubectl delete -f FILE` or the exact named objects. Confirm the namespace contains no lab objects before reusing it.

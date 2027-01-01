@@ -1,24 +1,17 @@
-# Labels and selectors: Theory
+# Labels and selectors: theory
 
-Use labels to classify Kubernetes objects and selectors to find the intended set. Services and controllers depend on selectors matching the right Pods, so label conventions are part of application correctness.
+Classify objects with labels and select intended objects for controllers and traffic.
 
-## What to learn here
+## Controller and resource model
 
-Explain the object model and reconciliation loop. Identify which controller owns the resource, what desired state it stores, and which status fields show progress or failure.
+A selector is a query over object labels. A controller selector defines its managed Pod set; a Service selector defines its backend set. These roles are separate and should not overlap accidentally.
 
-## Practice and verification
+The important API fields are `metadata.labels; spec.selector.matchLabels; matchExpressions`. Learn which component reads each field, what status it writes, and which dependent objects are created or selected.
 
-```sh
-kubectl get pods --show-labels; kubectl get pods -l app=api,track=stable; kubectl describe service SERVICE
-```
+## Boundary to remember
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Kubernetes stores and reconciles API objects, while add-ons, network plugins, storage drivers, and applications implement parts of the behavior. Verify which component owns a behavior in the cluster you operate.
 
-## Operational note
+## Explain it back
 
-A selector that is too broad can route traffic to the wrong workload; a selector that is too narrow can leave a Service with no endpoints.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Describe the desired state, the reconciler, the success signal, and one failure condition. Compare this resource with the nearest alternative and state why the lifecycle is different.

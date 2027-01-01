@@ -1,24 +1,18 @@
-# Service Mesh: Labs
+# Service Mesh: lab
 
-A service mesh manages service-to-service communication features such as identity, encryption, traffic policy, and telemetry. Understand the data plane, control plane, failure modes, and operational cost before adoption.
+There is no portable mesh manifest. This exercise requires a disposable cluster with a mesh already installed and a version-specific lab guide from that implementation. Do not install or inject a mesh into a shared namespace as an experiment.
 
-## What to learn here
+## Trace a request path
 
-Use a disposable namespace and record the starting state. Apply one small change, observe status and events, then clean up only the resources created by the exercise.
+1. Verify the current context and identify the mesh control-plane version and mode.
+2. Pick an existing sample service with a client and server workload.
+3. Draw the request path, including proxies or node-level data-plane components.
+4. Inspect identity and traffic policy for both workloads.
+5. Compare one baseline request with the mesh-enabled request using the platform’s telemetry.
+6. Review how retries, timeouts, and proxy failure affect the request.
 
-## Practice and verification
+Use the implementation’s supported commands and APIs. For Istio, begin with `istioctl version`, `istioctl analyze -A`, and `istioctl proxy-status`.
 
-```sh
-kubectl get pods -A; kubectl get events -A; inspect mesh control-plane and proxy health
-```
+## Cleanup
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A mesh adds dependencies to every request path. Keep application timeouts and retries bounded and avoid retry amplification during outages.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Remove only resources created by the lab guide. Confirm that workload enrollment and traffic policy returned to the original state.

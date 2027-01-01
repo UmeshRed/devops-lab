@@ -1,24 +1,37 @@
-# Init containers: YAML
+# Init Containers: YAML example
 
-Run ordered setup tasks to completion before application containers start. Use them for configuration rendering, permission preparation, and dependency checks that are safe to retry.
+## A Pod with a completed setup step and a shared page volume
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl describe pod POD; kubectl logs POD -c INIT_CONTAINER; kubectl get pod POD -o yaml
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-web
+spec:
+  initContainers:
+    - name: prepare-content
+      image: busybox:1.38.0
+      command: ["sh", "-c", "echo 'ready after setup' > /work/index.html"]
+      volumeMounts:
+        - name: content
+          mountPath: /work
+  containers:
+    - name: web
+      image: nginx:1.31.11-alpine
+      volumeMounts:
+        - name: content
+          mountPath: /usr/share/nginx/html
+  volumes:
+    - name: content
+      emptyDir: {}
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Inspect and verify
 
-## Operational note
+```sh
+kubectl apply -f init-web.yaml; kubectl wait --for=condition=Ready pod/init-web --timeout=120s; kubectl logs pod/init-web -c prepare-content
+```
 
-An init container that waits for a dependency can delay startup indefinitely. Give it bounded retries or a deadline and make the dependency available before rollout.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `init-containers.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f init-containers.yaml` after confirming that the referenced API and dependencies exist.

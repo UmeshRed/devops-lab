@@ -1,24 +1,17 @@
-# Security Context: Diagrams
+# Security Context: diagrams
 
-Security contexts configure user and group identity, Linux capabilities, privilege escalation, seccomp, and filesystem behavior for a Pod or container. Align settings with the image and mounted storage.
+## Resource and reconciliation path
 
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-kubectl get pod POD -o yaml; kubectl describe pod POD; kubectl exec POD -- id
+```mermaid
+flowchart LR
+  User[Operator or GitOps] --> API[API server: v1]
+  API --> Desired[Desired Security Context object]
+  Desired --> Controller[Relevant controller or add-on]
+  Controller --> Runtime[Pods, storage, or network behavior]
+  Runtime --> Status[Status and events]
+  Status --> User
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Reading the diagram
 
-## Operational note
-
-A stricter context can expose image assumptions such as writing to a root-owned directory. Fix image ownership and writable paths instead of granting broad privilege.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+The API object is the request. The responsible controller or add-on performs work, and status plus events provide evidence. The runtime result can still depend on the scheduler, node, network plugin, storage driver, or application.

@@ -1,24 +1,21 @@
-# Cluster Autoscaler: Labs
+# Cluster Autoscaler: lab
 
-Cluster Autoscaler changes node group size when Pods cannot be scheduled or nodes are underused. It depends on cloud or infrastructure provider integration and cannot fix every scheduling constraint.
+Cluster Autoscaler depends on provider-specific node-group integration. Do not run a scale-up exercise against a shared or production cluster. Use a disposable provider sandbox with a documented node-group maximum and cost boundary.
 
-## What to learn here
-
-Use a disposable namespace and record the starting state. Apply one small change, observe status and events, then clean up only the resources created by the exercise.
-
-## Practice and verification
+## Read-only investigation
 
 ```sh
-kubectl get nodes; kubectl describe pod POD; kubectl get events -A --sort-by=.lastTimestamp
+kubectl config current-context
+kubectl get nodes -o wide
+kubectl get events -A --sort-by=.metadata.creationTimestamp
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+Choose one unschedulable Pod and read its exact scheduler reason with `kubectl describe pod POD -n NAMESPACE`. Classify the cause as capacity, taints, affinity, quota, or storage topology. State whether adding a node could satisfy the constraint.
 
-## Operational note
+## Optional provider sandbox
 
-Unschedulable Pods need a reason: capacity, affinity, taints, or storage topology. More nodes will not resolve constraints that new nodes also fail.
+Only when an isolated sandbox is already configured, deploy a workload with realistic requests that exceed current free capacity. Observe scheduler events, autoscaler logs, and provider node-group activity. Remove the workload and verify scale-down behavior against the provider’s safe limits.
 
-## References
+## Cleanup
 
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Delete only the lab workload. Do not manually change node-group size or autoscaler configuration as part of this exercise.

@@ -1,24 +1,17 @@
-# ReplicaSets: Diagrams
+# ReplicaSets: diagrams
 
-A ReplicaSet maintains a desired number of matching Pods. In normal application delivery, a Deployment owns ReplicaSets and creates new ones for revisions; learn the controller directly to understand reconciliation and ownership.
+## Resource and reconciliation path
 
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-kubectl get rs; kubectl describe rs NAME; kubectl scale rs NAME --replicas=3
+```mermaid
+flowchart LR
+  User[Operator or GitOps] --> API[API server: apps/v1]
+  API --> Desired[Desired ReplicaSets object]
+  Desired --> Controller[Relevant controller or add-on]
+  Controller --> Runtime[Pods, storage, or network behavior]
+  Runtime --> Status[Status and events]
+  Status --> User
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Reading the diagram
 
-## Operational note
-
-Do not edit a Deployment-managed ReplicaSet to make a lasting change. The parent Deployment can reconcile it back to its Pod template.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+The API object is the request. The responsible controller or add-on performs work, and status plus events provide evidence. The runtime result can still depend on the scheduler, node, network plugin, storage driver, or application.

@@ -1,24 +1,15 @@
-# Helm: Diagrams
+# Helm: diagram
 
-Helm packages Kubernetes resources as charts with values and release history. Keep defaults safe, document values, and inspect rendered manifests before installing or upgrading.
-
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-helm lint ./chart; helm template RELEASE ./chart -f values.yaml; helm history RELEASE -n NAMESPACE
+```mermaid
+flowchart LR
+  Values[Chart defaults and release values] --> Render[Helm template rendering]
+  Chart[Chart metadata and templates] --> Render
+  Render --> Review[Rendered Kubernetes manifests]
+  Review --> API[API server]
+  API --> Controllers[Workload controllers]
+  Controllers --> Runtime[Cluster resources]
+  Release[Helm release history] <--> Helm[Helm CLI]
+  Helm --> Render
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-A rendered manifest is the useful review artifact. Check chart dependencies, hooks, immutable fields, and rollback implications before release.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+The chart is input to rendering; the cluster receives ordinary Kubernetes resources. Release history is managed by Helm and may contain sensitive rendered values, so protect access and do not template credentials into values.

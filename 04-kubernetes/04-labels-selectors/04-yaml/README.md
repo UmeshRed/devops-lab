@@ -1,24 +1,43 @@
-# Labels and selectors: YAML
+# Labels Selectors: YAML example
 
-Use labels to classify Kubernetes objects and selectors to find the intended set. Services and controllers depend on selectors matching the right Pods, so label conventions are part of application correctness.
+## A labelled Pod selected by a Service
 
-## What to learn here
+The manifest uses a stable Kubernetes API where one exists. Review object names, namespaces, selectors, ports, references, and lifecycle behavior before applying it.
 
-Start from the smallest valid manifest and annotate the fields that control behavior. Render or validate the manifest, apply it, then compare the submitted spec with live status.
-
-## Practice and verification
-
-```sh
-kubectl get pods --show-labels; kubectl get pods -l app=api,track=stable; kubectl describe service SERVICE
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-one
+  labels:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/instance: lesson
+spec:
+  containers:
+    - name: web
+      image: nginx:1.31.11-alpine
+      ports:
+        - name: http
+          containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app.kubernetes.io/name: web
+    app.kubernetes.io/instance: lesson
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
+## Inspect and verify
 
-## Operational note
+```sh
+kubectl apply -f labels-service.yaml; kubectl get endpointslices -l kubernetes.io/service-name=web
+```
 
-A selector that is too broad can route traffic to the wrong workload; a selector that is too narrow can leave a Service with no endpoints.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Save the manifest as `labels-selectors.yaml`. For a dry-run and schema check, run `kubectl apply --dry-run=server -f labels-selectors.yaml` after confirming that the referenced API and dependencies exist.

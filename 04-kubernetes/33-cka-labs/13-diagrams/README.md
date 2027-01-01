@@ -1,24 +1,12 @@
-# CKA Labs: Diagrams
+# CKA labs: task loop
 
-CKA-style practice builds speed with core Kubernetes administration tasks: context selection, resource inspection, manifests, networking, storage, scheduling, and troubleshooting. Use disposable clusters and verify every result.
-
-## What to learn here
-
-Draw the resource relationships and request or reconciliation path. Label ownership, selectors, namespaces, and external dependencies; diagrams should help diagnose a broken link.
-
-## Practice and verification
-
-```sh
-kubectl config current-context; kubectl get nodes; kubectl explain RESOURCE.spec; kubectl get events -A
+```mermaid
+flowchart TD
+  Task[Read task and constraints] --> Context[Confirm context and namespace]
+  Context --> Inspect[Inspect current objects]
+  Inspect --> Change[Make the smallest requested change]
+  Change --> Verify[Verify desired state and dependencies]
+  Verify --> Cleanup[Clean up only practice resources]
 ```
 
-Use a disposable namespace for changes. Capture the resource status and recent events before and after the exercise; state what success looks like and how to return the lab to its starting state. For a failure exercise, change only one input at a time and use the event or status message to confirm the cause.
-
-## Operational note
-
-Always confirm the active context and namespace before a change. Practice recovery steps in a disposable environment, not a shared cluster.
-
-## References
-
-- [Kubernetes concepts](https://kubernetes.io/docs/concepts/)
-- [Kubernetes API reference](https://kubernetes.io/docs/reference/kubernetes-api/)
+Time pressure does not change the safety order: verify the target, act narrowly, then check the result. Confirm current exam objectives from the Linux Foundation before scheduling or preparing for the exam.

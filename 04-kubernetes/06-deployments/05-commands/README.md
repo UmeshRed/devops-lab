@@ -14,7 +14,7 @@ Run commands in the namespace and cluster selected by your current `kubectl` con
 | `kubectl scale deployment/web --replicas=4` | Set the desired Pod count to four. |
 | `kubectl set image deployment/web web=nginx:1.31.11-alpine-slim` | Change container `web`'s image and trigger a rollout. |
 | `kubectl logs deployment/web` | Read logs from a Pod selected through this Deployment. |
-| `kubectl get events --sort-by=.lastTimestamp` | Sort recent events by their recorded timestamp. |
+| `kubectl get events --sort-by=.metadata.creationTimestamp` | Sort recent events by their recorded timestamp. |
 | `kubectl delete -f deployment.yaml` | Delete the resource described by the local manifest. |
 
 ## Inspect one object as data
